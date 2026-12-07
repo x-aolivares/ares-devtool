@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "daily-dev-tools"
+version = "1.1.0"
+description = "Shortcuts del día a día para Git Bash: gfp, gcp, y los tuyos"
+requires-python = ">=3.14"
+dynamic = ["dependencies", "optional-dependencies"]
+
+[project.scripts]
+ddt = "daily_dev_tools.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/daily_dev_tools"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["docs/requirements.txt"]}
