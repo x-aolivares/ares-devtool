@@ -1,11 +1,11 @@
 """mdopen - renderiza un Markdown a HTML y lo abre en el navegador.
 
-    mdopen                 # ./README.md (o el README de ddt si no hay)
+    mdopen                 # ./README.md (o el README de dtc si no hay)
     mdopen docs/guia.md    # un archivo concreto
-    mdopen --ddt           # el README de ddt, desde cualquier carpeta
+    mdopen --dtc           # el README de dtc, desde cualquier carpeta
     mdopen --no-open       # solo genera el HTML e imprime la ruta
 
-El HTML queda en ~/.config/ddt/md-preview/. Los links e imagenes relativos
+El HTML queda en ~/.config/dtc/md-preview/. Los links e imagenes relativos
 apuntan a la carpeta del .md original.
 """
 from __future__ import annotations
@@ -69,14 +69,14 @@ _TEMPLATE = """<!doctype html>
 
 def mdopen_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("file", nargs="?", default=None,
-                   help="archivo .md (default: ./README.md o el README de ddt)")
-    p.add_argument("--ddt", action="store_true", help="abre el README de ddt")
+                   help="archivo .md (default: ./README.md o el README de dtc)")
+    p.add_argument("--dtc", action="store_true", help="abre el README de dtc")
     p.add_argument("--no-open", action="store_true",
                    help="solo genera el HTML e imprime la ruta")
 
 
 def _source(a) -> Path:
-    if a.ddt:
+    if a.dtc:
         return REPO_ROOT / "README.md"
     if a.file:
         path = resolve_path(a.file)

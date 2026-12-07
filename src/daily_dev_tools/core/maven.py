@@ -39,15 +39,15 @@ def order_repos(repos: Sequence[Repo]) -> list[Repo]:
 
 
 def find_mvn() -> str:
-    """Busca Maven respetando DDT_MVN y MAVEN_HOME/M2_HOME.
+    """Busca Maven respetando DTC_MVN y MAVEN_HOME/M2_HOME.
 
-    DDT_MVN sirve para apuntar a un `mvn`/`mvn.cmd` concreto sin tocar el PATH.
+    DTC_MVN sirve para apuntar a un `mvn`/`mvn.cmd` concreto sin tocar el PATH.
     """
-    explicit = os.environ.get("DDT_MVN")
+    explicit = os.environ.get("DTC_MVN") or os.environ.get("DDT_MVN")
     if explicit:
         candidate = Path(to_native_path(explicit))
         if not candidate.exists():
-            raise RuntimeError(f"DDT_MVN apunta a algo que no existe: {candidate}")
+            raise RuntimeError(f"DTC_MVN apunta a algo que no existe: {candidate}")
         return str(candidate)
 
     for variable in ("MAVEN_HOME", "M2_HOME"):
@@ -61,7 +61,7 @@ def find_mvn() -> str:
 
     mvn = shutil.which("mvn") or shutil.which("mvn.cmd")
     if not mvn:
-        raise RuntimeError("no encontré Maven (mvn) en el PATH. Instalalo o seteá DDT_MVN.")
+        raise RuntimeError("no encontré Maven (mvn) en el PATH. Instalalo o seteá DTC_MVN.")
     return mvn
 
 
@@ -94,7 +94,7 @@ def validate_java(settings: Settings) -> None:
     if not java.exists():
         raise RuntimeError(
             f"JAVA_HOME inválido: no existe {java}. "
-            "Configuralo en .env (JAVA_HOME=/c/...) o con DDT_JAVA_HOME."
+            "Configuralo en .env (JAVA_HOME=/c/...) o con DTC_JAVA_HOME."
         )
 
 

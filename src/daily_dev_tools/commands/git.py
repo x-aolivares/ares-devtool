@@ -1,7 +1,7 @@
 """Shortcuts de git.
 
-Para crear uno nuevo:  ddt new <nombre>   (crea el archivo)
-                       ddt-reload        (aparece como alias corto)
+Para crear uno nuevo:  dtc new <nombre>   (crea el archivo)
+                       dtc-reload        (aparece como alias corto)
 """
 from __future__ import annotations
 

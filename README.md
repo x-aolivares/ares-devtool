@@ -1,4 +1,4 @@
-# daily-dev-tools (ddt)
+# Daily Terminal Commands (dtc)
 
 Shortcuts del día a día para Git Bash. Los clonás donde sea, hacés `pip install -e .`
 y te quedan comandos cortos (`gfp`, `gcp`, ...) en la terminal, en cualquier carpeta.
@@ -9,17 +9,17 @@ y te quedan comandos cortos (`gfp`, `gcp`, ...) en la terminal, en cualquier car
 git clone git@github.com:x-aolivares/daily-dev-tools.git
 cd daily-dev-tools
 pip install -e .
-eval "$(ddt setup)"        # una sola vez: instala bloque + aplica en esta terminal
+eval "$(dtc setup)"        # una sola vez: instala bloque + aplica en esta terminal
 ```
 
-`ddt setup` hace tres cosas:
+`dtc setup` hace tres cosas:
 
-1. escribe `~/.config/ddt/shortcuts.sh` (los aliases)
+1. escribe `~/.config/dtc/shortcuts.sh` (los aliases)
 2. deja un bloque idempotente en `~/.bashrc` que agrega `Scripts/` al PATH y sourcea ese archivo
 3. asegura que `~/.bash_profile` cargue `~/.bashrc` (Git Bash arranca como *login shell*, si no, el bloque nunca corre)
 
 Como un proceso hijo no puede cambiar el entorno de su shell madre, el paso 3 se
-aplica con `eval "$(...)"`: el stdout de `ddt setup` es código shell, y toda
+aplica con `eval "$(...)"`: el stdout de `dtc setup` es código shell, y toda
 salida humana va a stderr. Si lo corrés a pelo (sin `eval`), te imprime el
 comando exacto que tenés que correr.
 
@@ -45,7 +45,7 @@ groot                   # cd a la raíz del repo
 ggl 5                   # git log --stat de los últimos 5
 ```
 
-Todos funcionan igual con el prefijo (`ddt gfp develop`): el alias es un wrapper
+Todos funcionan igual con el prefijo (`dtc gfp develop`): el alias es un wrapper
 de una línea, así que no hay forma de que diverjan.
 
 ### Worktrees por historia
@@ -153,7 +153,7 @@ mstatus                           # qué quedó corriendo
 
 Las apps se lanzan con `mvn spring-boot:run` en segundo plano y los logs van a
 `<root>/.run-apps` (o `RUN_APPS_LOG_DIR`/`--logs`). El estado se guarda en
-`~/.config/ddt/run-apps.json`, así que `mstop`/`mstatus` funcionan desde
+`~/.config/dtc/run-apps.json`, así que `mstop`/`mstatus` funcionan desde
 cualquier carpeta. Además del estado, se buscan procesos Java cuyo
 `multiModuleProjectDirectory` apunte al proyecto.
 
@@ -205,7 +205,7 @@ Un puerto literal sin clave se deja como esta y se avisa. No toca las claves que
 terminan en `.source` ni las que contienen `cloud-event` (identifican al propio servicio).
 
 Los finales de linea (CRLF/LF) de cada archivo se conservan. Los originales se guardan en
-`~/.config/ddt/mlocal-state.json`; `--revert` no pisa un archivo que cambio despues de
+`~/.config/dtc/mlocal-state.json`; `--revert` no pisa un archivo que cambio despues de
 `mlocal` salvo que pases `--force`. Nada se commitea.
 ### Debug de varias apps en IntelliJ
 
@@ -238,7 +238,7 @@ En IntelliJ:
 
 `mrun <patron> --reload` detiene la app (si esta corriendo) y la relanza con las mismas
 opciones de su ultimo `mrun`: `--debug` y su puerto exacto, `--devtools`, `--fast` y
-`--profile`. Las opciones se guardan en `~/.config/ddt/run-apps.json` (`launches`) y
+`--profile`. Las opciones se guardan en `~/.config/dtc/run-apps.json` (`launches`) y
 sobreviven a `mstop`. Con `--reload` esas flags se ignoran; una app que nunca se lanzo con
 `mrun` se omite con aviso. Usa `$` al final del patron para no matchear otros repos.
 Las apps arrancan con `suspend=n`, así que no esperan al IDE. Los breakpoints
@@ -260,11 +260,11 @@ mcompile                             # compila solo los modulos con cambios
   El jar se busca en `~/.m2` y, si falta, se baja con `mvn dependency:get`.
   La version se deduce de la cadena de `<parent>` (spring-boot-starter-parent).
   Ademas:
-  - Puede agregar `~/.config/ddt/devtools-classpath` con un `META-INF/spring-devtools.properties`
+  - Puede agregar `~/.config/dtc/devtools-classpath` con un `META-INF/spring-devtools.properties`
     (`restart.include`) para meter jars de librerias compartidas (ej. `/com/myorg/.+\.jar`) en el
     classloader de reinicio. Sin esto, los `@Configuration` de una libreria compartida
     (ej. `ProviderConfig` con `@RefreshScope`) pueden quedar sin inyectar y la app no arranca (NPE).
-    Se configura con `DDT_DEVTOOLS_RESTART_INCLUDE` (por defecto desactivado).
+    Se configura con `DTC_DEVTOOLS_RESTART_INCLUDE` (por defecto desactivado).
   - Usa un archivo disparador (`spring.devtools.restart.trigger-file=.reloadtrigger`): la app
     solo reinicia cuando `mcompile` termina de compilar, una sola vez. Sin el disparador,
     Maven escribe en tandas y devtools reinicia dos veces.
@@ -296,7 +296,7 @@ mcompile                             # compila solo los modulos con cambios
 Limites: un reinicio recrea el contexto de Spring (consumidores Kafka, pools de
 Hikari) y se pierde una transaccion que estuviera a medio procesar. `mcompile` no
 detecta archivos borrados. Si no se puede deducir la version de Spring Boot,
-define `DDT_DEVTOOLS_VERSION` (ej: `4.2.0`); `DDT_M2_REPO` cambia la ruta del repo local.
+define `DTC_DEVTOOLS_VERSION` (ej: `4.2.0`); `DTC_M2_REPO` cambia la ruta del repo local.
 ### Flujo de trabajo local (de punta a punta)
 
 Todo se corre desde la carpeta del worktree (`cd /c/Development/worktrees/<rama>`).
@@ -352,24 +352,24 @@ tus ediciones en ese archivo.
 ### Ver un Markdown en el navegador (mdopen)
 
 ```bash
-mdopen                 # ./README.md; si no hay, el README de ddt
+mdopen                 # ./README.md; si no hay, el README de dtc
 mdopen docs/guia.md    # un archivo concreto
-mdopen --ddt           # el README de ddt, desde cualquier carpeta
+mdopen --dtc           # el README de dtc, desde cualquier carpeta
 mdopen --no-open       # solo genera el HTML e imprime la ruta
 ```
 
 Renderiza el `.md` a HTML (tablas, bloques de codigo, anclas en los titulos, tema
 claro/oscuro segun el sistema) y lo abre con el navegador por defecto. El HTML queda en
-`~/.config/ddt/md-preview/`; los links e imagenes relativos apuntan a la carpeta del `.md`.
+`~/.config/dtc/md-preview/`; los links e imagenes relativos apuntan a la carpeta del `.md`.
 El HTML crudo dentro del Markdown se escapa. Para ver cambios, vuelve a correr `mdopen` y
 recarga la pestana.
 ## Crear un comando nuevo
 
 ```bash
-ddt new gdeploy
+dtc new gdeploy
 # → creado commands/gdeploy.py
 # escribí ahí y corré:
-ddt-reload
+dtc-reload
 gdeploy
 ```
 
@@ -384,7 +384,7 @@ from ..registry import command
 
 @command(
     "gdeploy",
-    "Qué hace (aparece en `ddt list` y en `ddt --help`)",
+    "Qué hace (aparece en `dtc list` y en `dtc --help`)",
     # args=[branch],
 )
 def gdeploy(a) -> int:
@@ -401,7 +401,7 @@ No hay que tocar `pyproject.toml`, ni `cli.py`, ni el `.bashrc`. Los módulos de
 |---|---|---|
 | Lógica en | Python (proceso hijo) | bash (la misma shell) |
 | Para | git, flags, validación, mensajes | `cd`, `export`, `source` |
-| Se invoca como | `ddt foo` y alias `foo` | solo alias `foo` |
+| Se invoca como | `dtc foo` y alias `foo` | solo alias `foo` |
 
 ```python
 # commands/nav.py — un proceso hijo no le puede hacer cd a tu terminal
@@ -416,22 +416,22 @@ Argumentos compartidos viven en `params.py` (`branch`, `target_branch`, `create`
 `checkout`, `remote`, `commits`, `no_pull`, `limit`) y se reutilizan con
 `args=[branch, checkout]`.
 
-## Comandos de ddt
+## Comandos de dtc
 
 | | |
 |---|---|
-| `ddt setup` | instala integración (ver arriba) |
-| `ddt-reload` | regenera aliases y los recarga en la terminal |
-| `ddt new <nombre>` | crea un comando nuevo |
-| `ddt list [--all]` | qué shortcuts hay |
-| `ddt doctor` | diagnóstico: git, PATH, bloque, archivo |
-| `ddt teardown` | desinstala todo (`eval "$(ddt teardown)"` limpia la sesión) |
+| `dtc setup` | instala integración (ver arriba) |
+| `dtc-reload` | regenera aliases y los recarga en la terminal |
+| `dtc new <nombre>` | crea un comando nuevo |
+| `dtc list [--all]` | qué shortcuts hay |
+| `dtc doctor` | diagnóstico: git, PATH, bloque, archivo |
+| `dtc teardown` | desinstala todo (`eval "$(dtc teardown)"` limpia la sesión) |
 | `gaw-all` | crea worktrees de todos los repos que matcheen un patrón |
 | `gsync-all` | sincroniza todos los repos que matcheen un patrón |
 | `mbump` | actualiza versiones y properties de los `pom.xml` |
 | `mbuild` | `mvn clean install` en orden de dependencia |
 | `mrun` / `mstop` | levanta / detiene apps Spring Boot con Maven |
-| `mstatus` | muestra las apps levantadas por `ddt` |
+| `mstatus` | muestra las apps levantadas por `dtc` |
 | `mlocal` | aplica / revierte los ajustes locales de prueba |
 | `mcompile` | compila solo los modulos con cambios; con `mrun --devtools` reinicia esas apps |
 | `mdopen` | abre un Markdown renderizado en el navegador |
@@ -447,8 +447,8 @@ src/daily_dev_tools/
 ├── registry.py        # @command y shell(): un comando = un bloque
 ├── params.py          # argumentos reutilizables
 ├── git.py             # helpers: git(), must(), current_branch()
-├── cli.py             # el dispatcher ddt (armado desde el registro)
-├── scaffold.py        # ddt new
+├── cli.py             # el dispatcher dtc (armado desde el registro)
+├── scaffold.py        # dtc new
 ├── config.py          # rutas, .env y settings compartidos
 ├── core/              # librería de los comandos masivos
 │   ├── repos.py       # descubrir repos por patrón
@@ -459,8 +459,8 @@ src/daily_dev_tools/
 │   ├── hotreload.py   # devtools: version de Boot, jar, classpath de reinicio y disparador
 │   └── report.py      # resultados por proyecto y resumen
 ├── shell/
-│   ├── block.py       # bloque idempotente con marcadores >>> ddt >>>
-│   ├── generate.py    # escribe ~/.config/ddt/shortcuts.sh (100% derivado)
+│   ├── block.py       # bloque idempotente con marcadores >>> dtc >>>
+│   ├── generate.py    # escribe ~/.config/dtc/shortcuts.sh (100% derivado)
 │   └── install.py     # setup / reload / teardown
 └── commands/          # acá vive todo lo tuyo
     ├── git.py         # gfp, gcp, gco, gsync, gs, gl
@@ -478,7 +478,7 @@ src/daily_dev_tools/
 ## Desinstalar
 
 ```bash
-eval "$(ddt teardown)"
+eval "$(dtc teardown)"
 pip uninstall daily-dev-tools
 ```
 

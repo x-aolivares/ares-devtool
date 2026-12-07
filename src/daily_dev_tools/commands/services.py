@@ -417,7 +417,7 @@ def mstop(a) -> int:
 
 @command(
     "mstatus",
-    "muestra las apps levantadas por ddt",
+    "muestra las apps levantadas por dtc",
     args=[mstatus_args],
 )
 def mstatus(a) -> int:
@@ -441,7 +441,7 @@ def mstatus(a) -> int:
         state.save(known)
 
     if not rows:
-        print("ℹ  No hay apps corriendo levantadas por ddt.")
+        print("ℹ  No hay apps corriendo levantadas por dtc.")
         return 0
 
     print("=" * 58)

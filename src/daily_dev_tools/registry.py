@@ -1,8 +1,8 @@
 """Registro central: un comando = un bloque con @command (o shell()).
 
-De acá sale todo lo demás: el parser de `ddt`, la lista de comandos y el
+De acá sale todo lo demás: el parser de `dtc`, la lista de comandos y el
 archivo de aliases que se genera para la shell. Agregar un comando nuevo es
-escribir un bloque en commands/ y correr `ddt-reload`.
+escribir un bloque en commands/ y correr `dtc-reload`.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]*$")
 class Command:
     name: str
     help: str
-    run: Run | None = None    # lógica en Python -> se invoca como `ddt <name>`
+    run: Run | None = None    # lógica en Python -> se invoca como `dtc <name>`
     bash: str | None = None   # lógica en bash   -> solo alias (cd, export, source)
     args: Sequence[AddArgs] = ()
     shortcut: bool = True     # ¿genera también el alias corto `name`?
@@ -71,7 +71,7 @@ def shell_command(name: str, help: str, *, args: Sequence[Callable[[argparse.Arg
     Modo híbrido (con args o función con parámetro): la función recibe el
     Namespace parseado y debe devolver el bash a ejecutar; se registra un
     comando Python que imprime ese bash y un alias de shell que hace
-    `eval "$(ddt name "$@")"`, permitiendo flags/args y efecto en la shell
+    `eval "$(dtc name "$@")"`, permitiendo flags/args y efecto en la shell
     padre (cd, export, source).
     """
 
@@ -104,7 +104,7 @@ def shell_command(name: str, help: str, *, args: Sequence[Callable[[argparse.Arg
             print(result)
             return 0
 
-        bash_alias = f'eval "$(ddt {name} "$@")"'
+        bash_alias = f'eval "$(dtc {name} "$@")"'
         cmd = Command(name=name, help=help, run=_run, bash=bash_alias, args=list(args), shortcut=True)
         return _register(cmd)
 

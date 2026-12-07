@@ -71,16 +71,16 @@ def test_resolve_path_relativa(tmp_path):
     assert resolve_path(None) is None
 
 
-def test_find_mvn_respeta_ddt_mvn(monkeypatch, tmp_path):
+def test_find_mvn_respeta_dtc_mvn(monkeypatch, tmp_path):
     fake = tmp_path / "mvn.cmd"
     fake.write_text("@echo off\n", encoding="utf-8")
-    monkeypatch.setenv("DDT_MVN", str(fake))
+    monkeypatch.setenv("DTC_MVN", str(fake))
 
     assert find_mvn() == str(fake)
 
 
-def test_find_mvn_falla_si_ddt_mvn_no_existe(monkeypatch, tmp_path):
-    monkeypatch.setenv("DDT_MVN", str(tmp_path / "no-existe"))
+def test_find_mvn_falla_si_dtc_mvn_no_existe(monkeypatch, tmp_path):
+    monkeypatch.setenv("DTC_MVN", str(tmp_path / "no-existe"))
 
     with pytest.raises(RuntimeError):
         find_mvn()
@@ -102,7 +102,7 @@ def test_load_settings_lee_env(monkeypatch, tmp_path):
     for name in ("WORKSPACE_PATH", "WORKTREE_PATH", "JAVA_HOME", "JAVA_VERSION",
                  "AWS_PROFILE", "AWS_REGION", "SPRING_PROFILES_ACTIVE"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.delenv("DDT_JAVA_HOME", raising=False)
+    monkeypatch.delenv("DTC_JAVA_HOME", raising=False)
 
     settings = load_settings()
 

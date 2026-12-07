@@ -8,8 +8,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-OPEN = "# >>> ddt >>>"
-CLOSE = "# <<< ddt <<<"
+OPEN = "# >>> dtc >>>"
+CLOSE = "# <<< dtc <<<"
+
+# Compat: limpiar bloques viejos si existen
+_LEGACY_MARKERS = [("# >>> ddt >>>", "# <<< ddt <<<")]
 
 
 def install(path: Path, lines: list[str]) -> None:
@@ -26,28 +29,35 @@ def install(path: Path, lines: list[str]) -> None:
 def remove(path: Path) -> bool:
     """Borra el bloque. Devuelve True si había algo que borrar."""
     text = _read(path)
-    if OPEN not in text:
+    if not any(m in text for m in (OPEN, *[o for o, _ in _LEGACY_MARKERS])):
         return False
     _write(path, remove_block(text))
     return True
 
 
 def installed(path: Path) -> bool:
-    return OPEN in _read(path)
+    text = _read(path)
+    return OPEN in text or any(o in text for o, _ in _LEGACY_MARKERS)
 
 
 def has_text(path: Path, text: str) -> bool:
     return text in _read(path)
 
 
-def remove_block(text: str) -> str:
-    """Quita el bloque y los dos `\n` que `install` agregó alrededor."""
-    while OPEN in text:
-        start = text.index(OPEN)
-        end = text.index(CLOSE, start) + len(CLOSE)
+def _remove_marked_block(text: str, open_marker: str, close_marker: str) -> str:
+    while open_marker in text:
+        start = text.index(open_marker)
+        end = text.index(close_marker, start) + len(close_marker)
         before = "\n" if start and text[start - 1] == "\n" else ""
         after = "\n" if text[end : end + 1] == "\n" else ""
         text = text[: start - len(before)] + text[end + len(after) :]
+    return text
+
+
+def remove_block(text: str) -> str:
+    """Quita el bloque y los dos `\n` que `install` agregó alrededor."""
+    for open_marker, close_marker in [(OPEN, CLOSE), *_LEGACY_MARKERS]:
+        text = _remove_marked_block(text, open_marker, close_marker)
     return text
 
 

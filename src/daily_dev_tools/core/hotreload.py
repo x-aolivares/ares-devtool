@@ -60,7 +60,7 @@ def touch_trigger(project: Path) -> Path:
 # Este archivo, agregado al classpath, mete esos jars en el classloader de reinicio.
 DEVTOOLS_CLASSPATH_DIR = CONFIG_DIR / "devtools-classpath"
 # Patron de jars a incluir en el classloader de reinicio (vacio = ninguno por defecto).
-# Configurable con DDT_DEVTOOLS_RESTART_INCLUDE.
+# Configurable con DTC_DEVTOOLS_RESTART_INCLUDE.
 DEFAULT_RESTART_INCLUDE = ""
 
 _MAX_PARENT_DEPTH = 6
@@ -68,7 +68,7 @@ _IGNORED_FILES = {".DS_Store"}
 
 
 def m2_repository() -> Path:
-    override = os.environ.get("DDT_M2_REPO")
+    override = os.environ.get("DTC_M2_REPO") or os.environ.get("DDT_M2_REPO")
     return to_path(override) if override else Path.home() / ".m2" / "repository"
 
 
@@ -98,7 +98,7 @@ def _parent_of(pom: Path) -> tuple[str, str, str] | None:
 
 def spring_boot_version(project: Path) -> str | None:
     """Version de Spring Boot de un proyecto, siguiendo la cadena de <parent> en ~/.m2."""
-    explicit = os.environ.get("DDT_DEVTOOLS_VERSION")
+    explicit = os.environ.get("DTC_DEVTOOLS_VERSION") or os.environ.get("DDT_DEVTOOLS_VERSION")
     if explicit:
         return explicit
 
@@ -126,7 +126,7 @@ def ensure_devtools_jar(project: Path, *, env: Mapping[str, str]) -> Path:
     if version is None:
         raise RuntimeError(
             f"no pude deducir la version de Spring Boot de {project.name}. "
-            "Define DDT_DEVTOOLS_VERSION (ej: 4.2.0)."
+            "Define DTC_DEVTOOLS_VERSION (ej: 4.2.0)."
         )
 
     jar = devtools_jar(version)
@@ -146,8 +146,8 @@ def ensure_devtools_jar(project: Path, *, env: Mapping[str, str]) -> Path:
 
 
 def restart_include() -> str:
-    """Regex de jars que van al classloader de reinicio (DDT_DEVTOOLS_RESTART_INCLUDE)."""
-    return os.environ.get("DDT_DEVTOOLS_RESTART_INCLUDE") or DEFAULT_RESTART_INCLUDE
+    """Regex de jars que van al classloader de reinicio (DTC_DEVTOOLS_RESTART_INCLUDE)."""
+    return os.environ.get("DTC_DEVTOOLS_RESTART_INCLUDE") or os.environ.get("DDT_DEVTOOLS_RESTART_INCLUDE") or DEFAULT_RESTART_INCLUDE
 
 
 def ensure_devtools_classpath(directory: Path | None = None) -> Path:
@@ -156,7 +156,7 @@ def ensure_devtools_classpath(directory: Path | None = None) -> Path:
     properties = base / "META-INF" / "spring-devtools.properties"
     pattern = restart_include()
     # En .properties la barra invertida se escapa.
-    content = ("restart.include.ddt=" + pattern.replace("\\", "\\\\") + "\n") if pattern else ""
+    content = ("restart.include.dtc=" + pattern.replace("\\", "\\\\") + "\n") if pattern else ""
     if content:
         if not properties.is_file() or properties.read_text(encoding="utf-8") != content:
             properties.parent.mkdir(parents=True, exist_ok=True)

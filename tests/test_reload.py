@@ -10,4 +10,4 @@ def test_reload_regenera_shortcuts(tmp_path, monkeypatch):
 
     content = target.read_text(encoding="utf-8")
     assert "gaw()" in content
-    assert "ddt-reload()" in content
+    assert "dtc-reload()" in content

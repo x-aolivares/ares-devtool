@@ -104,7 +104,7 @@ def spring_boot_args(
 
 
 class StateStore:
-    """Estado global de apps levantadas por ddt.
+    """Estado global de apps levantadas por dtc.
 
     Es global a propósito: permite correr `mstop` desde cualquier carpeta.
     """

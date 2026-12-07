@@ -15,7 +15,7 @@ PACKAGE_DIR = Path(__file__).resolve().parent
 COMMANDS_DIR = PACKAGE_DIR / "commands"
 REPO_ROOT = PACKAGE_DIR.parents[1]
 
-CONFIG_DIR = Path.home() / ".config" / "ddt"
+CONFIG_DIR = Path.home() / ".config" / "dtc"
 SHORTCUTS_FILE = CONFIG_DIR / "shortcuts.sh"
 
 BASHRC = Path.home() / ".bashrc"
@@ -23,7 +23,7 @@ BASH_PROFILE = Path.home() / ".bash_profile"
 
 
 def scripts_dir() -> Path:
-    """Directorio donde pip dejó el binario `ddt`.
+    """Directorio donde pip dejó el binario `dtc`.
 
     No es el padre de sys.executable: en Windows el instalador pone python.exe
     en la raíz y los binarios en `Scripts/`, y pip a veces instala en el user
@@ -31,18 +31,18 @@ def scripts_dir() -> Path:
     busca el binario de verdad entre todos los schemes de pip.
     """
     for candidate in _candidates():
-        if _has_ddt(candidate):
+        if _has_dtc(candidate):
             return candidate
     return Path(sysconfig.get_path("scripts"))
 
 
-def _has_ddt(directory: Path) -> bool:
-    return (directory / "ddt.exe").exists() or (directory / "ddt").exists()
+def _has_dtc(directory: Path) -> bool:
+    return (directory / "dtc.exe").exists() or (directory / "dtc").exists()
 
 
 def _candidates() -> list[Path]:
     found: list[Path] = []
-    if which := shutil.which("ddt"):
+    if which := shutil.which("dtc"):
         found.append(Path(which).parent)
 
     schemes = sysconfig.get_scheme_names()
@@ -56,7 +56,7 @@ def _candidates() -> list[Path]:
 
     if len(sys.argv) > 1 and sys.argv[0] not in ("", "-c"):
         arg0 = Path(sys.argv[0]).resolve()
-        if arg0.name.startswith("ddt"):
+        if arg0.name.startswith("dtc"):
             found.append(arg0.parent)
 
     found.append(Path(sys.executable).resolve().parent / "Scripts")
@@ -160,7 +160,7 @@ def _env_file_values() -> dict[str, str]:
     """Lee los .env soportados, del menos específico al más específico.
 
     Precedencia final (menor a mayor):
-      ~/.config/ddt/config.env  <  <repo>/.env  <  ./.env
+      ~/.config/dtc/config.env  <  <repo>/.env  <  ./.env
     Las variables reales del proceso se resuelven aparte para respetar la
     semántica histórica del proyecto (el entorno gana sobre el .env).
     """
@@ -211,12 +211,12 @@ def _java_home(files: dict[str, str]) -> Path | None:
     """JAVA_HOME para Maven.
 
     Prioridad:
-      1. DDT_JAVA_HOME explícito (entorno o .env).
+      1. DTC_JAVA_HOME explícito (entorno o .env).
       2. JAVA_HOME del .env (config del proyecto).
       3. JDK 25 autodetectado en ~/.jdks.
       4. JAVA_HOME del proceso.
     """
-    explicit = os.environ.get("DDT_JAVA_HOME") or files.get("DDT_JAVA_HOME")
+    explicit = os.environ.get("DTC_JAVA_HOME") or files.get("DTC_JAVA_HOME") or os.environ.get("DDT_JAVA_HOME") or files.get("DDT_JAVA_HOME")
     if explicit:
         return to_path(explicit)
 

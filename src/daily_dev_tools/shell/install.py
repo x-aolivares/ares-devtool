@@ -1,7 +1,7 @@
 """setup / reload / teardown.
 
 Convención: el stdout de estos comandos es CÓDIGO shell (lo consume
-`eval "$(ddt setup)"`), y toda salida humana va a stderr. Mezclarlos rompe el eval.
+`eval "$(dtc setup)"`), y toda salida humana va a stderr. Mezclarlos rompe el eval.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from . import block, generate
 
 SOURCE_BASHRC = '[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"'
 
-# gfp() { ... }   /   ddt-reload() {   — lo que declara shortcuts.sh
+# gfp() { ... }   /   dtc-reload() {   — lo que declara shortcuts.sh
 _FUNC_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*)\s*\(\)")
 
 
@@ -32,7 +32,7 @@ def setup() -> int:
 
     # print(f"instalado: {short(BASHRC)}", file=sys.stderr)
     # print(f"           {short(SHORTCUTS_FILE)}", file=sys.stderr)
-    # print('para usarlo YA en esta terminal:  eval "$(ddt setup)"', file=sys.stderr)
+    # print('para usarlo YA en esta terminal:  eval "$(dtc setup)"', file=sys.stderr)
     return 0
 
 
@@ -90,7 +90,7 @@ def teardown() -> int:
         return 0
 
     print(f"eliminado de {short(BASHRC)} y {short(BASH_PROFILE)}", file=sys.stderr)
-    print('para limpiar esta terminal:  eval "$(ddt teardown)"', file=sys.stderr)
+    print('para limpiar esta terminal:  eval "$(dtc teardown)"', file=sys.stderr)
     print("y después:  pip uninstall daily-dev-tools", file=sys.stderr)
     return 0
 
@@ -118,7 +118,7 @@ def _session_teardown_code(names: list[str]) -> str:
     hacerlo con bash y no con os.pathsep."""
     p = path_entry()
     lines = [
-        "_ddt_rm() {",
+        "_dtc_rm() {",
         '  local out="" seg',
         "  local IFS=:",
         "  for seg in $PATH; do",
@@ -128,8 +128,8 @@ def _session_teardown_code(names: list[str]) -> str:
         '  PATH="$out"',
         "  export PATH",
         "}",
-        "_ddt_rm",
-        "unset -f _ddt_rm",
+        "_dtc_rm",
+        "unset -f _dtc_rm",
     ]
     if names:
         lines.append(f"unset -f {' '.join(names)} 2>/dev/null || true")

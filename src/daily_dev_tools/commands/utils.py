@@ -1,7 +1,7 @@
 """Shortcuts de git.
 
-Para crear uno nuevo:  ddt new <nombre>   (crea el archivo)
-                       ddt-reload        (aparece como alias corto)
+Para crear uno nuevo:  dtc new <nombre>   (crea el archivo)
+                       dtc-reload        (aparece como alias corto)
 """
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def go_to_workspace(args) -> str:
     if not args.setup or args.setup != "setup":
         return f"source ~/.bashrc"
 
-    return 'ddt setup && eval "$(ddt setup)"'
+    return 'dtc setup && eval "$(dtc setup)"'
 
 
 @shell_command("gtwt", "cd a la carpeta de worktrees de una historia", args=[path])

@@ -18,7 +18,7 @@ def name_arg(p) -> None:
 
 
 def all_arg(p) -> None:
-    p.add_argument("--all", action="store_true", help="incluye los comandos de ddt")
+    p.add_argument("--all", action="store_true", help="incluye los comandos de dtc")
 
 
 # ------------------------------------------------------------ comandos
@@ -50,12 +50,12 @@ def list_cmd(a) -> int:
     if not a.all:
         cmds = [c for c in cmds if c.shortcut]
     if not cmds:
-        print("no hay shortcuts todavía. Creá uno con:  ddt new <nombre>")
+        print("no hay shortcuts todavía. Creá uno con:  dtc new <nombre>")
         return 0
 
     width = max(len(c.name) for c in cmds)
     for c in cmds:
-        kind = "shell" if c.is_shell else ("alias" if c.shortcut else "ddt")
+        kind = "shell" if c.is_shell else ("alias" if c.shortcut else "dtc")
         print(f"  {c.name.ljust(width)}  {kind:5}  {c.help}")
     print(f"\n  {len(cmds)} comando(s)  ·  aliases en {short(SHORTCUTS_FILE)}")
     return 0
@@ -63,9 +63,9 @@ def list_cmd(a) -> int:
 
 @command("version", "Versión instalada", shortcut=False)
 def version_cmd(a) -> int:
-    print(f"ddt {version('daily_dev_tools')}")
+    print(f"dtc {version('daily_dev_tools')}")
     print(f"python {sys.version.split()[0]}")
-    binary = scripts_dir() / ("ddt.exe" if sys.platform == "win32" else "ddt")
+    binary = scripts_dir() / ("dtc.exe" if sys.platform == "win32" else "dtc")
     print(f"binario {short(binary)}")
     return 0
 
@@ -85,19 +85,19 @@ def doctor_cmd(a) -> int:
     check(shutil.which("git") is not None, "git en el PATH", "instalá git")
     check(sys.version_info >= (3, 14), f"python {sys.version.split()[0]} (>= 3.14)")
 
-    binary = scripts_dir() / ("ddt.exe" if sys.platform == "win32" else "ddt")
+    binary = scripts_dir() / ("dtc.exe" if sys.platform == "win32" else "dtc")
     check(binary.exists(), f"binario {short(binary)}", "pip install -e .")
-    if shutil.which("ddt") is None:
+    if shutil.which("dtc") is None:
         print("  aviso  no está en el PATH de Windows; en Git Bash sí lo está")
         print(f"         (el bloque agrega {shell_path(scripts_dir())})")
-    check(block.installed(BASHRC), f"bloque en {short(BASHRC)}", "ddt setup")
+    check(block.installed(BASHRC), f"bloque en {short(BASHRC)}", "dtc setup")
 
     profile_ok = block.has_text(BASH_PROFILE, ".bashrc")
-    check(profile_ok, f"{short(BASH_PROFILE)} carga .bashrc", "ddt setup")
-    check(SHORTCUTS_FILE.exists(), f"generado: {short(SHORTCUTS_FILE)}", "ddt setup")
+    check(profile_ok, f"{short(BASH_PROFILE)} carga .bashrc", "dtc setup")
+    check(SHORTCUTS_FILE.exists(), f"generado: {short(SHORTCUTS_FILE)}", "dtc setup")
 
     if problems:
-        print(f'\n{problems} problema(s). Onboarding:  eval "$(ddt setup)"')
+        print(f'\n{problems} problema(s). Onboarding:  eval "$(dtc setup)"')
         return 1
     print("\ntodo bien.")
     return 0

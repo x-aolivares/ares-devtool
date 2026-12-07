@@ -37,7 +37,7 @@ def repo_root() -> str:
 def run_git(cwd: str, *args: str, capture_output: bool = True) -> subprocess.CompletedProcess:
     """Corre git en otro directorio sin cambiar el cwd del proceso."""
     if not capture_output:
-        # Mantiene el orden cuando la salida de ddt va a un pipe/archivo.
+        # Mantiene el orden cuando la salida de dtc va a un pipe/archivo.
         sys.stdout.flush()
         sys.stderr.flush()
     return subprocess.run(

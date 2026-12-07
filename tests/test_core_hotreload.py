@@ -20,8 +20,8 @@ def pom(parent: tuple[str, str, str] | None) -> str:
 @pytest.fixture
 def m2(tmp_path, monkeypatch) -> Path:
     repo = tmp_path / "m2"
-    monkeypatch.setenv("DDT_M2_REPO", str(repo))
-    monkeypatch.delenv("DDT_DEVTOOLS_VERSION", raising=False)
+    monkeypatch.setenv("DTC_M2_REPO", str(repo))
+    monkeypatch.delenv("DTC_DEVTOOLS_VERSION", raising=False)
     return repo
 
 
@@ -56,7 +56,7 @@ def test_boot_version_unknown_without_parent_pom(tmp_path, m2):
 
 
 def test_boot_version_override_from_env(tmp_path, m2, monkeypatch):
-    monkeypatch.setenv("DDT_DEVTOOLS_VERSION", "9.9.9")
+    monkeypatch.setenv("DTC_DEVTOOLS_VERSION", "9.9.9")
     assert hotreload.spring_boot_version(make_project(tmp_path, None)) == "9.9.9"
 
 
@@ -70,7 +70,7 @@ def test_ensure_jar_returns_existing_without_download(tmp_path, m2):
 
 def test_ensure_jar_fails_clearly_without_version(tmp_path, m2):
     project = make_project(tmp_path, None)
-    with pytest.raises(RuntimeError, match="DDT_DEVTOOLS_VERSION"):
+    with pytest.raises(RuntimeError, match="DTC_DEVTOOLS_VERSION"):
         hotreload.ensure_devtools_jar(project, env={})
 
 
@@ -140,7 +140,7 @@ def test_ds_store_is_ignored(tmp_path):
 
 
 def test_devtools_classpath_no_default_include(tmp_path, monkeypatch):
-    monkeypatch.delenv("DDT_DEVTOOLS_RESTART_INCLUDE", raising=False)
+    monkeypatch.delenv("DTC_DEVTOOLS_RESTART_INCLUDE", raising=False)
     base = hotreload.ensure_devtools_classpath(tmp_path / "cp")
     props = base / "META-INF" / "spring-devtools.properties"
     assert not props.exists()
@@ -149,10 +149,10 @@ def test_devtools_classpath_no_default_include(tmp_path, monkeypatch):
 
 
 def test_devtools_restart_include_override(tmp_path, monkeypatch):
-    monkeypatch.setenv("DDT_DEVTOOLS_RESTART_INCLUDE", "/acme/.+")
+    monkeypatch.setenv("DTC_DEVTOOLS_RESTART_INCLUDE", "/acme/.+")
     base = hotreload.ensure_devtools_classpath(tmp_path / "cp")
     assert (base / "META-INF/spring-devtools.properties").read_text(encoding="utf-8") == (
-        "restart.include.ddt=/acme/.+\n")
+        "restart.include.dtc=/acme/.+\n")
 
 def test_touch_trigger_and_ignored_by_needs_compile(tmp_path):
     project = make_project(tmp_path, None)
