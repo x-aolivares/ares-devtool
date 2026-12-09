@@ -1,15 +1,29 @@
-# Daily Terminal Commands (dtc)
+# Ares Devtool (dtc)
 
-Shortcuts del día a día para Git Bash. Los clonás donde sea, hacés `pip install -e .`
-y te quedan comandos cortos (`gfp`, `gcp`, ...) en la terminal, en cualquier carpeta.
+Shortcuts del día a día para Git Bash (comandos `gfp`, `gcp`, `gsync`, etc.).
+Parte del ecosistema `Odin/Horus/Ares`: los runtimes base se gestionan con [Odin](https://github.com/x-aolivares/odin-devtool) (source of truth).
 
 ## Instalación
 
 ```bash
-git clone git@github.com:x-aolivares/daily-dev-tools.git
-cd daily-dev-tools
-pip install -e .
+git clone https://github.com/x-aolivares/ares-devtool.git
+cd ares-devtool
+bash install.sh
 eval "$(dtc setup)"        # una sola vez: instala bloque + aplica en esta terminal
+```
+
+`install.sh` hace dos cosas:
+
+1. asegura los runtimes necesarios via **Odin** (`--service ares-devtool --need python`)
+2. instala el paquete en modo editable (`pip install -e .`)
+
+> Odin instala runtimes en `~/.odin/tools` y registra el consumidor. Si otro devtool usa la misma dependencia, no se borra al desinstalar Ares.
+
+### Instalación manual (dev)
+
+```bash
+pip install -e .
+eval "$(dtc setup)"
 ```
 
 `dtc setup` hace tres cosas:
@@ -480,11 +494,13 @@ src/daily_dev_tools/
 ```bash
 eval "$(dtc teardown)"
 pip uninstall daily-dev-tools
+# liberar runtimes en Odin (borra solo los que no usa nadie más)
+bash <(curl -fsSL https://raw.githubusercontent.com/x-aolivares/odin-devtool/master/install.sh) --service ares-devtool --release
 ```
 
 ## Requisitos
 
-- Python >= 3.14
+- Python >= 3.14 (gestionado por [Odin](https://github.com/x-aolivares/odin-devtool) vía `install.sh`)
 - git
 - Maven (`mvn`) solo para `mbuild`, `mrun`, `mstop` y `mcompile`
 - Dependencias Python (`docs/requirements.txt`): `python-dotenv` y `markdown-it-py` (para `mdopen`)
