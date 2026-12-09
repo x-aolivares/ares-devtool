@@ -1,4 +1,4 @@
-# Ares Devtool (dtc)
+# Ares Devtool (ares)
 
 Shortcuts del día a día para Git Bash (comandos `gfp`, `gcp`, `gsync`, etc.).
 Parte del ecosistema `Odin/Horus/Ares`: los runtimes base se gestionan con [Odin](https://github.com/x-aolivares/odin-devtool) (source of truth).
@@ -9,7 +9,7 @@ Parte del ecosistema `Odin/Horus/Ares`: los runtimes base se gestionan con [Odin
 git clone https://github.com/x-aolivares/ares-devtool.git
 cd ares-devtool
 bash install.sh
-eval "$(dtc setup)"        # una sola vez: instala bloque + aplica en esta terminal
+eval "$(ares setup)"        # una sola vez: instala bloque + aplica en esta terminal
 ```
 
 `install.sh` hace dos cosas:
@@ -23,17 +23,17 @@ eval "$(dtc setup)"        # una sola vez: instala bloque + aplica en esta termi
 
 ```bash
 pip install -e .
-eval "$(dtc setup)"
+eval "$(ares setup)"
 ```
 
-`dtc setup` hace tres cosas:
+`ares setup` hace tres cosas:
 
-1. escribe `~/.config/dtc/shortcuts.sh` (los aliases)
+1. escribe `~/.config/ares/shortcuts.sh` (los aliases)
 2. deja un bloque idempotente en `~/.bashrc` que agrega `Scripts/` al PATH y sourcea ese archivo
 3. asegura que `~/.bash_profile` cargue `~/.bashrc` (Git Bash arranca como *login shell*, si no, el bloque nunca corre)
 
 Como un proceso hijo no puede cambiar el entorno de su shell madre, el paso 3 se
-aplica con `eval "$(...)"`: el stdout de `dtc setup` es código shell, y toda
+aplica con `eval "$(...)"`: el stdout de `ares setup` es código shell, y toda
 salida humana va a stderr. Si lo corrés a pelo (sin `eval`), te imprime el
 comando exacto que tenés que correr.
 
@@ -59,7 +59,7 @@ groot                   # cd a la raíz del repo
 ggl 5                   # git log --stat de los últimos 5
 ```
 
-Todos funcionan igual con el prefijo (`dtc gfp develop`): el alias es un wrapper
+Todos funcionan igual con el prefijo (`ares gfp develop`): el alias es un wrapper
 de una línea, así que no hay forma de que diverjan.
 
 ### Worktrees por historia
@@ -167,7 +167,7 @@ mstatus                           # qué quedó corriendo
 
 Las apps se lanzan con `mvn spring-boot:run` en segundo plano y los logs van a
 `<root>/.run-apps` (o `RUN_APPS_LOG_DIR`/`--logs`). El estado se guarda en
-`~/.config/dtc/run-apps.json`, así que `mstop`/`mstatus` funcionan desde
+`~/.config/ares/run-apps.json`, así que `mstop`/`mstatus` funcionan desde
 cualquier carpeta. Además del estado, se buscan procesos Java cuyo
 `multiModuleProjectDirectory` apunte al proyecto.
 
@@ -219,7 +219,7 @@ Un puerto literal sin clave se deja como esta y se avisa. No toca las claves que
 terminan en `.source` ni las que contienen `cloud-event` (identifican al propio servicio).
 
 Los finales de linea (CRLF/LF) de cada archivo se conservan. Los originales se guardan en
-`~/.config/dtc/mlocal-state.json`; `--revert` no pisa un archivo que cambio despues de
+`~/.config/ares/mlocal-state.json`; `--revert` no pisa un archivo que cambio despues de
 `mlocal` salvo que pases `--force`. Nada se commitea.
 ### Debug de varias apps en IntelliJ
 
@@ -252,7 +252,7 @@ En IntelliJ:
 
 `mrun <patron> --reload` detiene la app (si esta corriendo) y la relanza con las mismas
 opciones de su ultimo `mrun`: `--debug` y su puerto exacto, `--devtools`, `--fast` y
-`--profile`. Las opciones se guardan en `~/.config/dtc/run-apps.json` (`launches`) y
+`--profile`. Las opciones se guardan en `~/.config/ares/run-apps.json` (`launches`) y
 sobreviven a `mstop`. Con `--reload` esas flags se ignoran; una app que nunca se lanzo con
 `mrun` se omite con aviso. Usa `$` al final del patron para no matchear otros repos.
 Las apps arrancan con `suspend=n`, así que no esperan al IDE. Los breakpoints
@@ -274,7 +274,7 @@ mcompile                             # compila solo los modulos con cambios
   El jar se busca en `~/.m2` y, si falta, se baja con `mvn dependency:get`.
   La version se deduce de la cadena de `<parent>` (spring-boot-starter-parent).
   Ademas:
-  - Puede agregar `~/.config/dtc/devtools-classpath` con un `META-INF/spring-devtools.properties`
+  - Puede agregar `~/.config/ares/devtools-classpath` con un `META-INF/spring-devtools.properties`
     (`restart.include`) para meter jars de librerias compartidas (ej. `/com/myorg/.+\.jar`) en el
     classloader de reinicio. Sin esto, los `@Configuration` de una libreria compartida
     (ej. `ProviderConfig` con `@RefreshScope`) pueden quedar sin inyectar y la app no arranca (NPE).
@@ -366,24 +366,24 @@ tus ediciones en ese archivo.
 ### Ver un Markdown en el navegador (mdopen)
 
 ```bash
-mdopen                 # ./README.md; si no hay, el README de dtc
+mdopen                 # ./README.md; si no hay, el README de ares
 mdopen docs/guia.md    # un archivo concreto
-mdopen --dtc           # el README de dtc, desde cualquier carpeta
+mdopen --ares           # el README de ares, desde cualquier carpeta
 mdopen --no-open       # solo genera el HTML e imprime la ruta
 ```
 
 Renderiza el `.md` a HTML (tablas, bloques de codigo, anclas en los titulos, tema
 claro/oscuro segun el sistema) y lo abre con el navegador por defecto. El HTML queda en
-`~/.config/dtc/md-preview/`; los links e imagenes relativos apuntan a la carpeta del `.md`.
+`~/.config/ares/md-preview/`; los links e imagenes relativos apuntan a la carpeta del `.md`.
 El HTML crudo dentro del Markdown se escapa. Para ver cambios, vuelve a correr `mdopen` y
 recarga la pestana.
 ## Crear un comando nuevo
 
 ```bash
-dtc new gdeploy
+ares new gdeploy
 # → creado commands/gdeploy.py
 # escribí ahí y corré:
-dtc-reload
+ares-reload
 gdeploy
 ```
 
@@ -398,7 +398,7 @@ from ..registry import command
 
 @command(
     "gdeploy",
-    "Qué hace (aparece en `dtc list` y en `dtc --help`)",
+    "Qué hace (aparece en `ares list` y en `ares --help`)",
     # args=[branch],
 )
 def gdeploy(a) -> int:
@@ -415,7 +415,7 @@ No hay que tocar `pyproject.toml`, ni `cli.py`, ni el `.bashrc`. Los módulos de
 |---|---|---|
 | Lógica en | Python (proceso hijo) | bash (la misma shell) |
 | Para | git, flags, validación, mensajes | `cd`, `export`, `source` |
-| Se invoca como | `dtc foo` y alias `foo` | solo alias `foo` |
+| Se invoca como | `ares foo` y alias `foo` | solo alias `foo` |
 
 ```python
 # commands/nav.py — un proceso hijo no le puede hacer cd a tu terminal
@@ -430,22 +430,22 @@ Argumentos compartidos viven en `params.py` (`branch`, `target_branch`, `create`
 `checkout`, `remote`, `commits`, `no_pull`, `limit`) y se reutilizan con
 `args=[branch, checkout]`.
 
-## Comandos de dtc
+## Comandos de ares
 
 | | |
 |---|---|
-| `dtc setup` | instala integración (ver arriba) |
-| `dtc-reload` | regenera aliases y los recarga en la terminal |
-| `dtc new <nombre>` | crea un comando nuevo |
-| `dtc list [--all]` | qué shortcuts hay |
-| `dtc doctor` | diagnóstico: git, PATH, bloque, archivo |
-| `dtc teardown` | desinstala todo (`eval "$(dtc teardown)"` limpia la sesión) |
+| `ares setup` | instala integración (ver arriba) |
+| `ares-reload` | regenera aliases y los recarga en la terminal |
+| `ares new <nombre>` | crea un comando nuevo |
+| `ares list [--all]` | qué shortcuts hay |
+| `ares doctor` | diagnóstico: git, PATH, bloque, archivo |
+| `ares teardown` | desinstala todo (`eval "$(ares teardown)"` limpia la sesión) |
 | `gaw-all` | crea worktrees de todos los repos que matcheen un patrón |
 | `gsync-all` | sincroniza todos los repos que matcheen un patrón |
 | `mbump` | actualiza versiones y properties de los `pom.xml` |
 | `mbuild` | `mvn clean install` en orden de dependencia |
 | `mrun` / `mstop` | levanta / detiene apps Spring Boot con Maven |
-| `mstatus` | muestra las apps levantadas por `dtc` |
+| `mstatus` | muestra las apps levantadas por `ares` |
 | `mlocal` | aplica / revierte los ajustes locales de prueba |
 | `mcompile` | compila solo los modulos con cambios; con `mrun --devtools` reinicia esas apps |
 | `mdopen` | abre un Markdown renderizado en el navegador |
@@ -457,12 +457,12 @@ Spring Boot.
 ## Estructura
 
 ```
-src/daily_dev_tools/
+src/ares_devtool/
 ├── registry.py        # @command y shell(): un comando = un bloque
 ├── params.py          # argumentos reutilizables
 ├── git.py             # helpers: git(), must(), current_branch()
-├── cli.py             # el dispatcher dtc (armado desde el registro)
-├── scaffold.py        # dtc new
+├── cli.py             # el dispatcher ares (armado desde el registro)
+├── scaffold.py        # ares new
 ├── config.py          # rutas, .env y settings compartidos
 ├── core/              # librería de los comandos masivos
 │   ├── repos.py       # descubrir repos por patrón
@@ -473,8 +473,8 @@ src/daily_dev_tools/
 │   ├── hotreload.py   # devtools: version de Boot, jar, classpath de reinicio y disparador
 │   └── report.py      # resultados por proyecto y resumen
 ├── shell/
-│   ├── block.py       # bloque idempotente con marcadores >>> dtc >>>
-│   ├── generate.py    # escribe ~/.config/dtc/shortcuts.sh (100% derivado)
+│   ├── block.py       # bloque idempotente con marcadores >>> ares >>>
+│   ├── generate.py    # escribe ~/.config/ares/shortcuts.sh (100% derivado)
 │   └── install.py     # setup / reload / teardown
 └── commands/          # acá vive todo lo tuyo
     ├── git.py         # gfp, gcp, gco, gsync, gs, gl
@@ -492,8 +492,8 @@ src/daily_dev_tools/
 ## Desinstalar
 
 ```bash
-eval "$(dtc teardown)"
-pip uninstall daily-dev-tools
+eval "$(ares teardown)"
+pip uninstall ares-devtool
 # liberar runtimes en Odin (borra solo los que no usa nadie más)
 bash <(curl -fsSL https://raw.githubusercontent.com/x-aolivares/odin-devtool/master/install.sh) --service ares-devtool --release
 ```

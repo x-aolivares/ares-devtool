@@ -1,4 +1,4 @@
-from daily_dev_tools.shell import generate, install
+from ares_devtool.shell import generate, install
 
 
 def test_reload_regenera_shortcuts(tmp_path, monkeypatch):
@@ -10,4 +10,4 @@ def test_reload_regenera_shortcuts(tmp_path, monkeypatch):
 
     content = target.read_text(encoding="utf-8")
     assert "gaw()" in content
-    assert "dtc-reload()" in content
+    assert "ares-reload()" in content

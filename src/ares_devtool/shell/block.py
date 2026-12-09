@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-OPEN = "# >>> dtc >>>"
-CLOSE = "# <<< dtc <<<"
+OPEN = "# >>> ares >>>"
+CLOSE = "# <<< ares <<<"
 
 # Compat: limpiar bloques viejos si existen
 _LEGACY_MARKERS = [("# >>> ddt >>>", "# <<< ddt <<<")]

@@ -15,7 +15,7 @@ PACKAGE_DIR = Path(__file__).resolve().parent
 COMMANDS_DIR = PACKAGE_DIR / "commands"
 REPO_ROOT = PACKAGE_DIR.parents[1]
 
-CONFIG_DIR = Path.home() / ".config" / "dtc"
+CONFIG_DIR = Path.home() / ".config" / "ares"
 SHORTCUTS_FILE = CONFIG_DIR / "shortcuts.sh"
 
 BASHRC = Path.home() / ".bashrc"
@@ -23,7 +23,7 @@ BASH_PROFILE = Path.home() / ".bash_profile"
 
 
 def scripts_dir() -> Path:
-    """Directorio donde pip dejó el binario `dtc`.
+    """Directorio donde pip dejó el binario `ares`.
 
     No es el padre de sys.executable: en Windows el instalador pone python.exe
     en la raíz y los binarios en `Scripts/`, y pip a veces instala en el user
@@ -31,19 +31,23 @@ def scripts_dir() -> Path:
     busca el binario de verdad entre todos los schemes de pip.
     """
     for candidate in _candidates():
-        if _has_dtc(candidate):
+        if _has_ares(candidate):
             return candidate
     return Path(sysconfig.get_path("scripts"))
 
 
-def _has_dtc(directory: Path) -> bool:
-    return (directory / "dtc.exe").exists() or (directory / "dtc").exists()
+def _has_ares(directory: Path) -> bool:
+    for name in ("ares", "dtc", "ddt"):
+        if (directory / f"{name}.exe").exists() or (directory / name).exists():
+            return True
+    return False
 
 
 def _candidates() -> list[Path]:
     found: list[Path] = []
-    if which := shutil.which("dtc"):
-        found.append(Path(which).parent)
+    for name in ("ares", "dtc", "ddt"):
+        if which := shutil.which(name):
+            found.append(Path(which).parent)
 
     schemes = sysconfig.get_scheme_names()
     ordered = sorted(schemes, key=lambda s: (s != sysconfig.get_default_scheme(),
@@ -56,7 +60,7 @@ def _candidates() -> list[Path]:
 
     if len(sys.argv) > 1 and sys.argv[0] not in ("", "-c"):
         arg0 = Path(sys.argv[0]).resolve()
-        if arg0.name.startswith("dtc"):
+        if arg0.name.startswith(("ares", "dtc", "ddt")):
             found.append(arg0.parent)
 
     found.append(Path(sys.executable).resolve().parent / "Scripts")
@@ -160,7 +164,7 @@ def _env_file_values() -> dict[str, str]:
     """Lee los .env soportados, del menos específico al más específico.
 
     Precedencia final (menor a mayor):
-      ~/.config/dtc/config.env  <  <repo>/.env  <  ./.env
+      ~/.config/ares/config.env  <  <repo>/.env  <  ./.env
     Las variables reales del proceso se resuelven aparte para respetar la
     semántica histórica del proyecto (el entorno gana sobre el .env).
     """

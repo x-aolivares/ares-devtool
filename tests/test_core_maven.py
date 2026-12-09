@@ -3,9 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from daily_dev_tools.config import Settings, load_settings, resolve_path, to_native_path
-from daily_dev_tools.core.maven import build_env, find_mvn, order_repos
-from daily_dev_tools.core.repos import Repo
+from ares_devtool.config import Settings, load_settings, resolve_path, to_native_path
+from ares_devtool.core.maven import build_env, find_mvn, order_repos
+from ares_devtool.core.repos import Repo
 
 
 def _repo(name: str) -> Repo:
@@ -71,7 +71,7 @@ def test_resolve_path_relativa(tmp_path):
     assert resolve_path(None) is None
 
 
-def test_find_mvn_respeta_dtc_mvn(monkeypatch, tmp_path):
+def test_find_mvn_respeta_ares_mvn(monkeypatch, tmp_path):
     fake = tmp_path / "mvn.cmd"
     fake.write_text("@echo off\n", encoding="utf-8")
     monkeypatch.setenv("DTC_MVN", str(fake))
@@ -79,7 +79,7 @@ def test_find_mvn_respeta_dtc_mvn(monkeypatch, tmp_path):
     assert find_mvn() == str(fake)
 
 
-def test_find_mvn_falla_si_dtc_mvn_no_existe(monkeypatch, tmp_path):
+def test_find_mvn_falla_si_ares_mvn_no_existe(monkeypatch, tmp_path):
     monkeypatch.setenv("DTC_MVN", str(tmp_path / "no-existe"))
 
     with pytest.raises(RuntimeError):
@@ -88,7 +88,7 @@ def test_find_mvn_falla_si_dtc_mvn_no_existe(monkeypatch, tmp_path):
 
 def test_load_settings_lee_env(monkeypatch, tmp_path):
     monkeypatch.setattr(
-        "daily_dev_tools.config._env_file_values",
+        "ares_devtool.config._env_file_values",
         lambda: {
             "WORKSPACE_PATH": "/c/workspace",
             "WORKTREE_PATH": "/c/worktrees",
