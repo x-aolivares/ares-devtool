@@ -11,8 +11,6 @@ dynamic = ["dependencies", "optional-dependencies"]
 
 [project.scripts]
 ares = "ares_devtool.cli:main"
-dtc = "ares_devtool.cli:main"
-ddt = "ares_devtool.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ares_devtool"]

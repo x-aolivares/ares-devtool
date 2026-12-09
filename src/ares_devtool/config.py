@@ -37,17 +37,13 @@ def scripts_dir() -> Path:
 
 
 def _has_ares(directory: Path) -> bool:
-    for name in ("ares", "dtc", "ddt"):
-        if (directory / f"{name}.exe").exists() or (directory / name).exists():
-            return True
-    return False
+    return (directory / "ares.exe").exists() or (directory / "ares").exists()
 
 
 def _candidates() -> list[Path]:
     found: list[Path] = []
-    for name in ("ares", "dtc", "ddt"):
-        if which := shutil.which(name):
-            found.append(Path(which).parent)
+    if which := shutil.which("ares"):
+        found.append(Path(which).parent)
 
     schemes = sysconfig.get_scheme_names()
     ordered = sorted(schemes, key=lambda s: (s != sysconfig.get_default_scheme(),
@@ -60,7 +56,7 @@ def _candidates() -> list[Path]:
 
     if len(sys.argv) > 1 and sys.argv[0] not in ("", "-c"):
         arg0 = Path(sys.argv[0]).resolve()
-        if arg0.name.startswith(("ares", "dtc", "ddt")):
+        if arg0.name.startswith("ares"):
             found.append(arg0.parent)
 
     found.append(Path(sys.executable).resolve().parent / "Scripts")

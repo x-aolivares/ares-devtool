@@ -11,9 +11,6 @@ from pathlib import Path
 OPEN = "# >>> ares >>>"
 CLOSE = "# <<< ares <<<"
 
-# Compat: limpiar bloques viejos si existen
-_LEGACY_MARKERS = [("# >>> ddt >>>", "# <<< ddt <<<")]
-
 
 def install(path: Path, lines: list[str]) -> None:
     """Escribe (o reemplaza) el bloque dentro de `path`. Idempotente."""
