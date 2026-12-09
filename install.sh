@@ -14,7 +14,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$SCRIPT_DIR"
 
 info "Asegurando runtimes via Odin..."
-bash <(curl -fsSL "$ODIN_INSTALL_URL") --service ares-devtool --need python
+bash <(curl -fsSL --ssl-no-revoke "$ODIN_INSTALL_URL") --service ares-devtool --need python
 
 # resolve python (prefer odin)
 PYTHON=""
