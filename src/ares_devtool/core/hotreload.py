@@ -156,7 +156,7 @@ def ensure_devtools_classpath(directory: Path | None = None) -> Path:
     properties = base / "META-INF" / "spring-devtools.properties"
     pattern = restart_include()
     # En .properties la barra invertida se escapa.
-    content = ("restart.include.dtc=" + pattern.replace("\\", "\\\\") + "\n") if pattern else ""
+    content = ("restart.include.ares=" + pattern.replace("\\", "\\\\") + "\n") if pattern else ""
     if content:
         if not properties.is_file() or properties.read_text(encoding="utf-8") != content:
             properties.parent.mkdir(parents=True, exist_ok=True)

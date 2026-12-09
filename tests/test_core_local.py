@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from daily_dev_tools.core import local
+from ares_devtool.core import local
 
 PORT_KEYS = dict(local.DEFAULT_PORT_KEYS)
 

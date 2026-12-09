@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from daily_dev_tools.core.pom import bump_pom
+from ares_devtool.core.pom import bump_pom
 
 PROPS = (
     "backend-dependencies.version",
@@ -146,9 +146,9 @@ def test_bump_acepta_properties_configurables(tmp_path):
 
 
 def test_load_settings_lee_pom_version_properties(monkeypatch):
-    from daily_dev_tools.config import load_settings
+    from ares_devtool.config import load_settings
 
-    monkeypatch.setattr("daily_dev_tools.config._env_file_values", lambda: {})
+    monkeypatch.setattr("ares_devtool.config._env_file_values", lambda: {})
     monkeypatch.delenv("POM_VERSION_PROPERTIES", raising=False)
     assert load_settings().pom_version_properties == ()
 

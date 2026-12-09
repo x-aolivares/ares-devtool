@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from daily_dev_tools.cli import build_parser, main
-from daily_dev_tools.commands import worktree
-from daily_dev_tools.commands.worktree import (
+from ares_devtool.cli import build_parser, main
+from ares_devtool.commands import worktree
+from ares_devtool.commands.worktree import (
     find_story_dirs,
     normalize_shell_path,
     remove_story,

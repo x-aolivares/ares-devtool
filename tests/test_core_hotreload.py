@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from daily_dev_tools.core import hotreload
+from ares_devtool.core import hotreload
 
 
 def pom(parent: tuple[str, str, str] | None) -> str:
@@ -152,7 +152,7 @@ def test_devtools_restart_include_override(tmp_path, monkeypatch):
     monkeypatch.setenv("DTC_DEVTOOLS_RESTART_INCLUDE", "/acme/.+")
     base = hotreload.ensure_devtools_classpath(tmp_path / "cp")
     assert (base / "META-INF/spring-devtools.properties").read_text(encoding="utf-8") == (
-        "restart.include.dtc=/acme/.+\n")
+        "restart.include.ares=/acme/.+\n")
 
 def test_touch_trigger_and_ignored_by_needs_compile(tmp_path):
     project = make_project(tmp_path, None)

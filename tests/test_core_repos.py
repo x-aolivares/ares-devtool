@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from daily_dev_tools.core.repos import (
+from ares_devtool.core.repos import (
     PatternError,
     compile_pattern,
     discover,

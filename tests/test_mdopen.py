@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from daily_dev_tools.commands import mdopen
+from ares_devtool.commands import mdopen
 
 
 def test_render_tables_code_and_anchors():
