@@ -161,7 +161,8 @@ def test_gaw_all_y_gsync_all_sin_patron_aplican_a_todos(tmp_path, monkeypatch):
 
 # ------------------------------------------------------------------ mbump
 
-def test_mbump_actualiza_pom_en_disco(tmp_path):
+def test_mbump_actualiza_pom_en_disco(tmp_path, monkeypatch):
+    monkeypatch.setenv("POM_VERSION_PROPERTIES", "backend-parent.version")
     repo = _repo(tmp_path, "demo")
 
     code = main([
@@ -176,7 +177,8 @@ def test_mbump_actualiza_pom_en_disco(tmp_path):
     assert "<backend-parent.version>2.0.0</backend-parent.version>" in content
 
 
-def test_mbump_dry_run_no_escribe(tmp_path):
+def test_mbump_dry_run_no_escribe(tmp_path, monkeypatch):
+    monkeypatch.setenv("POM_VERSION_PROPERTIES", "backend-parent.version")
     repo = _repo(tmp_path, "demo")
 
     code = main(["mbump", "demo", "-C", str(tmp_path), "--dry-run"])
@@ -222,6 +224,7 @@ def test_mbuild_dry_run_no_ejecuta_ni_toca_nada(tmp_path, monkeypatch):
 
 
 def test_mbump_y_mbuild_encadenados(tmp_path, monkeypatch):
+    monkeypatch.setenv("POM_VERSION_PROPERTIES", "backend-parent.version")
     service = _repo(tmp_path, "interbanking-api")
     _repo(tmp_path, "library")
     calls: list[tuple[str, list[str], bool]] = []

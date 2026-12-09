@@ -290,6 +290,17 @@ def is_alive(pid: int) -> bool:
                 return True
         return False
 
+    # Un hijo muerto que este proceso nunca cosechó queda zombie: kill(pid, 0)
+    # sigue respondiendo "vivo". Si es hijo nuestro, lo cosechamos primero.
+    try:
+        reaped, _ = os.waitpid(pid, os.WNOHANG)
+        if reaped == pid:
+            return False
+    except ChildProcessError:
+        pass  # no es hijo de este proceso: no se puede cosechar
+    except OSError:
+        return False
+
     try:
         os.kill(pid, 0)
     except OSError:
