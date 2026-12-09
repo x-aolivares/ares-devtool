@@ -26,7 +26,7 @@ def install(path: Path, lines: list[str]) -> None:
 def remove(path: Path) -> bool:
     """Borra el bloque. Devuelve True si había algo que borrar."""
     text = _read(path)
-    if not any(m in text for m in (OPEN, *[o for o, _ in _LEGACY_MARKERS])):
+    if OPEN not in text:
         return False
     _write(path, remove_block(text))
     return True
@@ -34,7 +34,7 @@ def remove(path: Path) -> bool:
 
 def installed(path: Path) -> bool:
     text = _read(path)
-    return OPEN in text or any(o in text for o, _ in _LEGACY_MARKERS)
+    return OPEN in text
 
 
 def has_text(path: Path, text: str) -> bool:
@@ -53,9 +53,7 @@ def _remove_marked_block(text: str, open_marker: str, close_marker: str) -> str:
 
 def remove_block(text: str) -> str:
     """Quita el bloque y los dos `\n` que `install` agregó alrededor."""
-    for open_marker, close_marker in [(OPEN, CLOSE), *_LEGACY_MARKERS]:
-        text = _remove_marked_block(text, open_marker, close_marker)
-    return text
+    return _remove_marked_block(text, OPEN, CLOSE)
 
 
 def _read(path: Path) -> str:
