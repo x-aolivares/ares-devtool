@@ -3,8 +3,8 @@ import sys
 import time
 from pathlib import Path
 
-from daily_dev_tools.core import apps
-from daily_dev_tools.core.apps import (
+from ares_devtool.core import apps
+from ares_devtool.core.apps import (
     AppProcess,
     StateStore,
     find_running,
@@ -19,8 +19,8 @@ from daily_dev_tools.core.apps import (
     stop_app,
     wait_ready,
 )
-from daily_dev_tools.core.report import Status
-from daily_dev_tools.core.repos import Repo, project_key
+from ares_devtool.core.report import Status
+from ares_devtool.core.repos import Repo, project_key
 
 
 def test_state_store_ida_y_vuelta(tmp_path):
@@ -241,7 +241,7 @@ def test_start_wait_stop_proceso_real(tmp_path, monkeypatch):
 # ------------------------------------------------------------ launches (--reload)
 
 def test_launches_survive_save_of_apps(tmp_path):
-    from daily_dev_tools.core.apps import AppProcess, LaunchOptions, StateStore
+    from ares_devtool.core.apps import AppProcess, LaunchOptions, StateStore
 
     store = StateStore(tmp_path / "state.json")
     store.save_launches({"k": LaunchOptions(debug=True, debug_port=5007, devtools=True,
@@ -255,7 +255,7 @@ def test_launches_survive_save_of_apps(tmp_path):
 
 
 def test_load_launches_tolerates_missing_or_bad_data(tmp_path):
-    from daily_dev_tools.core.apps import StateStore
+    from ares_devtool.core.apps import StateStore
 
     store = StateStore(tmp_path / "state.json")
     assert store.load_launches() == {}
@@ -264,8 +264,8 @@ def test_load_launches_tolerates_missing_or_bad_data(tmp_path):
 
 
 def test_describe_launch_options():
-    from daily_dev_tools.commands.services import _describe
-    from daily_dev_tools.core.apps import LaunchOptions
+    from ares_devtool.commands.services import _describe
+    from ares_devtool.core.apps import LaunchOptions
 
     assert _describe(LaunchOptions()) == "sin flags"
     assert _describe(LaunchOptions(debug=True, debug_port=5007, devtools=True, fast=True)) == (

@@ -3,18 +3,17 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "daily-dev-tools"
+name = "ares-devtool"
 version = "1.1.0"
-description = "Shortcuts del día a día para Git Bash: gfp, gcp, y los tuyos"
+description = "Ares Devtool: shortcuts de terminal para el día a día (git, maven, worktrees, etc.)"
 requires-python = ">=3.14"
 dynamic = ["dependencies", "optional-dependencies"]
 
 [project.scripts]
-dtc = "daily_dev_tools.cli:main"
-ddt = "daily_dev_tools.cli:main"
+ares = "ares_devtool.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/daily_dev_tools"]
+packages = ["src/ares_devtool"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

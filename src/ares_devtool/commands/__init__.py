@@ -1,6 +1,6 @@
 """Todos los módulos de este paquete se registran solos al importar.
 
-Por eso `dtc new` solo tiene que crear el archivo: no hay que tocar este
+Por eso `ares new` solo tiene que crear el archivo: no hay que tocar este
 archivo ni el pyproject para agregar un comando.
 """
 from __future__ import annotations

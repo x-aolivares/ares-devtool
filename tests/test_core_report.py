@@ -1,4 +1,4 @@
-from daily_dev_tools.core.report import Report, Result, Status
+from ares_devtool.core.report import Report, Result, Status
 
 
 def test_reporte_sin_errores_sale_cero():

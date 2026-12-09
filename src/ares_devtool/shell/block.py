@@ -8,11 +8,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-OPEN = "# >>> dtc >>>"
-CLOSE = "# <<< dtc <<<"
-
-# Compat: limpiar bloques viejos si existen
-_LEGACY_MARKERS = [("# >>> ddt >>>", "# <<< ddt <<<")]
+OPEN = "# >>> ares >>>"
+CLOSE = "# <<< ares <<<"
 
 
 def install(path: Path, lines: list[str]) -> None:

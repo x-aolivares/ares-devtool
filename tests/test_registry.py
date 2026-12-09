@@ -1,5 +1,5 @@
-from daily_dev_tools.cli import build_parser
-from daily_dev_tools.registry import COMMANDS
+from ares_devtool.cli import build_parser
+from ares_devtool.registry import COMMANDS
 
 
 def test_comandos_de_admin_no_generan_alias():

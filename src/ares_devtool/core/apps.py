@@ -104,7 +104,7 @@ def spring_boot_args(
 
 
 class StateStore:
-    """Estado global de apps levantadas por dtc.
+    """Estado global de apps levantadas por ares.
 
     Es global a propósito: permite correr `mstop` desde cualquier carpeta.
     """
@@ -290,6 +290,17 @@ def is_alive(pid: int) -> bool:
                 return True
         return False
 
+    # Un hijo muerto que este proceso nunca cosechó queda zombie: kill(pid, 0)
+    # sigue respondiendo "vivo". Si es hijo nuestro, lo cosechamos primero.
+    try:
+        reaped, _ = os.waitpid(pid, os.WNOHANG)
+        if reaped == pid:
+            return False
+    except ChildProcessError:
+        pass  # no es hijo de este proceso: no se puede cosechar
+    except OSError:
+        return False
+
     try:
         os.kill(pid, 0)
     except OSError:
@@ -452,16 +463,25 @@ def stop_app(app: AppProcess, *, force: bool = False) -> bool:
                 ok = False
             continue
 
+        # La señal es asíncrona: hay que esperar a que el proceso muera de
+        # verdad (y cosecharlo si es hijo nuestro, ver is_alive) antes de
+        # seguir. Sin esto, con force el proceso puede seguir "vivo" un
+        # instante después de volver de acá.
+        def _wait_dead() -> bool:
+            for _ in range(25):
+                if not is_alive(pid):
+                    return True
+                time.sleep(0.2)
+            return not is_alive(pid)
+
         try:
             group = os.getpgid(pid)
             os.killpg(group, signal.SIGKILL if force else signal.SIGTERM)
-            if not force:
-                for _ in range(15):
-                    if not is_alive(pid):
-                        break
-                    time.sleep(0.2)
-                if is_alive(pid):
-                    os.killpg(group, signal.SIGKILL)
+            if not _wait_dead() and not force:
+                os.killpg(group, signal.SIGKILL)
+                _wait_dead()
+            if is_alive(pid):
+                ok = False
         except ProcessLookupError:
             continue
         except OSError:
@@ -469,4 +489,7 @@ def stop_app(app: AppProcess, *, force: bool = False) -> bool:
                 os.kill(pid, signal.SIGKILL if force else signal.SIGTERM)
             except OSError:
                 ok = False
+            else:
+                if not _wait_dead():
+                    ok = False
     return ok

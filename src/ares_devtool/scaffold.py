@@ -1,4 +1,4 @@
-"""dtc new <nombre> — crea el archivo de un comando y te deja listo para escribirlo."""
+"""ares new <nombre> — crea el archivo de un comando y te deja listo para escribirlo."""
 from __future__ import annotations
 
 from .config import COMMANDS_DIR
@@ -13,7 +13,7 @@ from ..registry import command
 
 @command(
     "{name}",
-    "Qué hace (aparece en `dtc list` y en `dtc --help`)",
+    "Qué hace (aparece en `ares list` y en `ares --help`)",
     # args=[branch],
 )
 def {fn}(a) -> int:
@@ -38,4 +38,4 @@ def new(name: str) -> str:
 
     editable = (COMMANDS_DIR / ".." / ".." / "..").joinpath(".git").exists()
     where = "repo (install editable)" if editable else "site-packages"
-    return f"creado commands/{path.name}  [{where}]\nescribí ahí y corré:  dtc-reload"
+    return f"creado commands/{path.name}  [{where}]\nescribí ahí y corré:  ares-reload"

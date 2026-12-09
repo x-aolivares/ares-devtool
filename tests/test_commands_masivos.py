@@ -1,4 +1,4 @@
-from daily_dev_tools.cli import build_parser, main
+from ares_devtool.cli import build_parser, main
 
 POM = """<project>
   <parent>
@@ -24,7 +24,7 @@ def _repo(tmp_path, name: str):
 
 
 def _fake_maven(monkeypatch, calls):
-    from daily_dev_tools.commands import build as build_cmd
+    from ares_devtool.commands import build as build_cmd
 
     monkeypatch.setattr(build_cmd.maven, "validate_java", lambda settings: None)
     monkeypatch.setattr(build_cmd.maven, "find_mvn", lambda: "mvn")
@@ -124,7 +124,7 @@ def test_gaw_all_sin_work_branch_falla():
 
 
 def test_mrun_sin_patron_aplica_a_todos(tmp_path, monkeypatch):
-    from daily_dev_tools.commands import services as services_cmd
+    from ares_devtool.commands import services as services_cmd
 
     seen: list[str] = []
 
@@ -139,7 +139,7 @@ def test_mrun_sin_patron_aplica_a_todos(tmp_path, monkeypatch):
 
 
 def test_gaw_all_y_gsync_all_sin_patron_aplican_a_todos(tmp_path, monkeypatch):
-    from daily_dev_tools.commands import workspace as workspace_cmd
+    from ares_devtool.commands import workspace as workspace_cmd
 
     seen: list[str] = []
 
@@ -161,7 +161,8 @@ def test_gaw_all_y_gsync_all_sin_patron_aplican_a_todos(tmp_path, monkeypatch):
 
 # ------------------------------------------------------------------ mbump
 
-def test_mbump_actualiza_pom_en_disco(tmp_path):
+def test_mbump_actualiza_pom_en_disco(tmp_path, monkeypatch):
+    monkeypatch.setenv("POM_VERSION_PROPERTIES", "backend-parent.version")
     repo = _repo(tmp_path, "demo")
 
     code = main([
@@ -176,7 +177,8 @@ def test_mbump_actualiza_pom_en_disco(tmp_path):
     assert "<backend-parent.version>2.0.0</backend-parent.version>" in content
 
 
-def test_mbump_dry_run_no_escribe(tmp_path):
+def test_mbump_dry_run_no_escribe(tmp_path, monkeypatch):
+    monkeypatch.setenv("POM_VERSION_PROPERTIES", "backend-parent.version")
     repo = _repo(tmp_path, "demo")
 
     code = main(["mbump", "demo", "-C", str(tmp_path), "--dry-run"])
@@ -222,6 +224,7 @@ def test_mbuild_dry_run_no_ejecuta_ni_toca_nada(tmp_path, monkeypatch):
 
 
 def test_mbump_y_mbuild_encadenados(tmp_path, monkeypatch):
+    monkeypatch.setenv("POM_VERSION_PROPERTIES", "backend-parent.version")
     service = _repo(tmp_path, "interbanking-api")
     _repo(tmp_path, "library")
     calls: list[tuple[str, list[str], bool]] = []
