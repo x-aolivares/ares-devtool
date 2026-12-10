@@ -5,14 +5,17 @@ Parte del ecosistema `Odin/Horus/Ares`: los runtimes base se gestionan con [Odin
 
 ## Instalación (bootstrap)
 
+Instala/clona el proyecto y deja listo el toolchain completo (idempotente). Requiere **Git** y, en Windows, **Git Bash** (o MSYS2/UCRT64).
+
 ```bash
-git clone https://github.com/x-aolivares/ares-devtool.git
-cd ares-devtool
-bash install.sh
-eval "$(ares setup)"        # una sola vez: instala bloque + aplica en esta terminal
+bash <(curl -fsSL https://raw.githubusercontent.com/x-aolivares/ares-devtool/master/install.sh)
 ```
 
-Instala/clona el proyecto y deja listo el toolchain completo (idempotente). Requiere **Git** y Git Bash (o MSYS2/UCRT64). Ver [Qué instala el bootstrap](#qué-instala-el-bootstrap) y [Configuración](#configuración).
+- Si lo ejecutás desde una carpeta (ej. `C:/Development/tools`) clona el repo ahí (`./ares-devtool`) e instala.
+- Si lo ejecutás dentro de un repo ya clonado, no clona nada: solo instala/actualiza (`bash install.sh`).
+- `curl ... | bash` también funciona, pero no puede recargar la shell actual automáticamente (luego hacé `source ~/.bashrc` o `eval "$(ares setup)"`).
+
+Ver [Qué instala el bootstrap](#qué-instala-el-bootstrap) y [Configuración](#configuración).
 
 ### Instalación manual (dev)
 
