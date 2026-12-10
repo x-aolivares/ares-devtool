@@ -8,7 +8,7 @@ Parte del ecosistema `Odin/Horus/Ares`: los runtimes base se gestionan con [Odin
 Instala/clona el proyecto y deja listo el toolchain completo (idempotente). Requiere **Git** y, en Windows, **Git Bash** (o MSYS2/UCRT64).
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/x-aolivares/ares-devtool/master/install.sh)
+bash <(curl -fsSL --ssl-no-revoke https://raw.githubusercontent.com/x-aolivares/ares-devtool/master/install.sh)
 ```
 
 - Si lo ejecutás desde una carpeta (ej. `C:/Development/tools`) clona el repo ahí (`./ares-devtool`) e instala.
@@ -27,7 +27,7 @@ eval "$(ares setup)"
 ## Desinstalación
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/x-aolivares/ares-devtool/master/uninstall.sh)
+bash <(curl -fsSL --ssl-no-revoke https://raw.githubusercontent.com/x-aolivares/ares-devtool/master/uninstall.sh)
 ```
 
 - Si lo ejecutás desde fuera del repo, desinstala todo y elimina el repo clonado en esa ruta.
