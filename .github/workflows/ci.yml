@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, master, development, 'release/**', 'feature/**']
+    branches: [main, master, 'release/**', 'feature/**']
 
 concurrency:
   group: ci-${{ github.ref }}
