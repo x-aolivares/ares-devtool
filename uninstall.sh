@@ -128,12 +128,30 @@ remove_ares_block() {
 uninstall_package() {
   local py
   py="$(find_python || true)"
-  if [ -n "$py" ]; then
-    info "[pkg] Desinstalando ares-devtool vía pip ($py) ..."
-    "$py" -m pip uninstall -y ares-devtool >/dev/null 2>&1 || true
+  if [ -z "$py" ]; then
+    warn "[pkg] No se encontró un Python usable; se omite pip uninstall (revisá el entrypoint 'ares' si queda)."
+    return 0
+  fi
+
+  info "[pkg] Desinstalando ares-devtool vía pip ($py) ..."
+  if "$py" -m pip uninstall -y ares-devtool >/dev/null 2>&1; then
     success "[pkg] Paquete ares-devtool desinstalado."
   else
-    warn "[pkg] No se encontró un Python usable; se omite pip uninstall (revisá el entrypoint 'ares' si queda)."
+    # Falló (p. ej. el embed de Python no trae pip): NO decir que desinstaló.
+    warn "[pkg] pip uninstall falló con $py (¿sin pip? ¿paquete no instalado ahí?). Se limpia el entrypoint residual igual."
+  fi
+
+  # Limpiar scripts/entrypoints residuales si quedaron (mismo patrón que Horus).
+  local scripts_dir
+  scripts_dir="$("$py" -c "import sys, pathlib; p = pathlib.Path(sys.executable).parent; print(p / 'Scripts' if p.name != 'bin' else p)" 2>/dev/null || true)"
+  if [ -n "$scripts_dir" ]; then
+    local name
+    for name in ares ares.exe ares.cmd ares-script.py; do
+      if [ -e "$scripts_dir/$name" ]; then
+        rm -f "$scripts_dir/$name"
+        success "[pkg] Entrypoint eliminado: $scripts_dir/$name"
+      fi
+    done
   fi
 }
 
