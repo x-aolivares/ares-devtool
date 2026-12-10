@@ -84,8 +84,26 @@ info "Instalando ares-devtool (editable) con $PYTHON ..."
 ok "ares-devtool instalado."
 
 # Dejar `ares` en el PATH de esta sesión: el entrypoint queda en el
-# Scripts/bin del Python usado.
-ARES_SCRIPTS="$("$PYTHON" -c "import sys, pathlib; p = pathlib.Path(sys.executable).parent; print(p / 'Scripts' if p.name != 'bin' else p)" 2>/dev/null || true)"
+# Scripts/bin del Python usado. Ojo: en Windows hay que normalizar la ruta a
+# formato shell (`/c/Users/...`): con el `:` de la unidad, bash lo tomaría
+# como separador de PATH y `command -v ares` no encontraría el comando.
+# Lo hace config.path_entry() (helper del propio paquete); el fallback es el
+# mismo helper de Horus/Odin en bash puro.
+win_to_posix() {
+  local p="${1//\\//}"
+  if [ "${#p}" -ge 3 ] && [ "${p:1:1}" = ":" ] && [ "${p:2:1}" = "/" ]; then
+    local drive
+    drive="$(printf '%s' "${p:0:1}" | tr '[:upper:]' '[:lower:]')"
+    p="/${drive}${p:2}"
+  fi
+  printf '%s' "$p"
+}
+
+ARES_SCRIPTS="$("$PYTHON" -c "from ares_devtool.config import path_entry; print(path_entry())" 2>/dev/null || true)"
+if [ -z "$ARES_SCRIPTS" ]; then
+  ARES_SCRIPTS="$("$PYTHON" -c "import sys, pathlib; p = pathlib.Path(sys.executable).parent; print(p / 'Scripts' if p.name != 'bin' else p)" 2>/dev/null || true)"
+  ARES_SCRIPTS="$(win_to_posix "$ARES_SCRIPTS")"
+fi
 case ":$PATH:" in
   *":$ARES_SCRIPTS:"*) ;;
   *) [ -n "$ARES_SCRIPTS" ] && export PATH="$ARES_SCRIPTS:$PATH" ;;

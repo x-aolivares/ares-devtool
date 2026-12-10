@@ -47,6 +47,19 @@ def test_install_sh_probes_python_candidates():
     assert ".odin/tools/python/python.exe" in text
 
 
+def test_install_sh_normalizes_scripts_path_for_shell():
+    """Findings P1 de Codex (PR #11): en Git Bash, prependir `C:\\...` al PATH
+    rompe el comando porque bash toma el `:` como separador. La ruta tiene
+    que venir normalizada de config.path_entry() (formato /c/...); el
+    fallback usa win_to_posix en bash puro (sin expansiones bash-4)."""
+    text = _text()
+    assert "from ares_devtool.config import path_entry" in text
+    assert "win_to_posix()" in text
+    assert r"${1//\\//}" in text
+    # Nada de `${var,,}` (bash 4): con `env -i`/sh cae a error aritmético.
+    assert ",," not in text.split("ARES_SCRIPTS=")[-1].split("\n")[0]
+
+
 def test_install_sh_activates_shell_and_puts_ares_on_path():
     text = _text()
     # PATH de la sesión para el entrypoint recién instalado.
