@@ -27,11 +27,13 @@ eval "$(ares setup)"
 ## Desinstalación
 
 ```bash
-eval "$(ares teardown)"
-pip uninstall ares-devtool
-# liberar runtimes en Odin (borra solo los que no usa nadie más)
-bash <(curl -fsSL https://raw.githubusercontent.com/x-aolivares/odin-devtool/master/install.sh) --service ares-devtool --release
+bash <(curl -fsSL https://raw.githubusercontent.com/x-aolivares/ares-devtool/master/uninstall.sh)
 ```
+
+- Si lo ejecutás desde fuera del repo, desinstala todo y elimina el repo clonado en esa ruta.
+- Si lo ejecutás dentro del repo (`bash uninstall.sh`), desinstala todo lo gestionado pero **no elimina el código fuente** (para poder reinstalar sin volver a GitHub).
+
+Deshace: el paquete Python, la integración de shell (bloque en `~/.bashrc`/`~/.bash_profile` y `~/.config/ares/shortcuts.sh`) y el registro de consumidor en Odin (el GC borra solo lo que nadie más usa). El equivalente manual, sin borrar la carpeta, sigue siendo `eval "$(ares teardown)"` + `pip uninstall ares-devtool` + el `--release` de Odin de arriba.
 
 ## Qué instala el bootstrap
 
