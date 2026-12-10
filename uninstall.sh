@@ -10,7 +10,7 @@
 #     elimina el código fuente, para poder reinstalar sin volver a GitHub)
 #
 # Uso (one-liner, desde cualquier carpeta — p. ej. C:/Development/tools):
-#   bash <(curl -fsSL https://raw.githubusercontent.com/x-aolivares/ares-devtool/master/uninstall.sh)
+#   bash <(curl -fsSL --ssl-no-revoke https://raw.githubusercontent.com/x-aolivares/ares-devtool/master/uninstall.sh)
 #
 # Uso (dentro del repo):
 #   bash uninstall.sh
@@ -153,7 +153,7 @@ release_odin_consumer() {
   if bash <(curl -fsSL --ssl-no-revoke "$ODIN_INSTALL_URL") --service ares-devtool --release; then
     success "[odin] Consumidor liberado."
   else
-    warn "[odin] --release terminó con advertencias (si Odin no responde, liberá a mano: bash <(curl -fsSL $ODIN_INSTALL_URL) --service ares-devtool --release)"
+    warn "[odin] --release terminó con advertencias (si Odin no responde, liberá a mano: bash <(curl -fsSL --ssl-no-revoke $ODIN_INSTALL_URL) --service ares-devtool --release)"
   fi
 }
 
