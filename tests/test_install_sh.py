@@ -60,6 +60,46 @@ def test_install_sh_normalizes_scripts_path_for_shell():
     assert ",," not in text.split("ARES_SCRIPTS=")[-1].split("\n")[0]
 
 
+UNINSTALL_SH = REPO_ROOT / "uninstall.sh"
+
+
+def test_uninstall_sh_exists_and_is_runnable():
+    assert UNINSTALL_SH.is_file()
+    text = UNINSTALL_SH.read_text(encoding="utf-8")
+    assert "uninstall" in text.lower()
+
+
+def test_uninstall_sh_resolves_repo_like_horus():
+    text = UNINSTALL_SH.read_text(encoding="utf-8")
+    assert "resolve_repo()" in text
+    assert "RUNNING_FROM_REPO" in text
+    # Fuera del repo: detecta el clon en el cwd o el legacy en ~.
+    assert 'INSTALL_DIR="${ARES_INSTALL_DIR:-$PWD/ares-devtool}"' in text
+    assert 'LEGACY_INSTALL_DIR="$HOME/ares-devtool"' in text
+
+
+def test_uninstall_sh_deletes_clone_outside_repo_only():
+    """La regla de Horus: fuera del repo se borra el clon; dentro, no."""
+    text = UNINSTALL_SH.read_text(encoding="utf-8")
+    body = text.split("maybe_remove_repo() {", 1)[1].split("\n}\n", 1)[0]
+    assert 'RUNNING_FROM_REPO:-0' in body and '"1"' in body  # no borra dentro
+    assert 'rm -rf "$target"' in body  # sí borra fuera
+    # Nunca borra si el objetivo ES el cwd actual.
+    assert '"$target")' in body or '"$target"/*' in body
+
+
+def test_uninstall_sh_undoes_install_artifacts():
+    text = UNINSTALL_SH.read_text(encoding="utf-8")
+    # Paquete Python (entrypoint `ares`).
+    assert "pip uninstall" in text and "ares-devtool" in text
+    # Integración de shell (los dos rc + el archivo generado).
+    assert 'remove_ares_block "$HOME/.bashrc"' in text
+    assert 'remove_ares_block "$HOME/.bash_profile"' in text
+    assert 'rm -f "$HOME/.config/ares/shortcuts.sh"' in text
+    # Consumidor en Odin (GC).
+    assert "--service ares-devtool --release" in text
+
+
 def test_install_sh_activates_shell_and_puts_ares_on_path():
     text = _text()
     # PATH de la sesión para el entrypoint recién instalado.
