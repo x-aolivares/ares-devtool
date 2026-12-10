@@ -168,7 +168,10 @@ release_odin_consumer() {
     : # el consumidor se registra por servicio, no por repo: alcanza con el --release
   fi
   info "[odin] Liberando consumidor 'ares-devtool' (GC borra lo que nadie más usa) ..."
-  if bash <(curl -fsSL --ssl-no-revoke "$ODIN_INSTALL_URL") --service ares-devtool --release; then
+  local -a _auth=()
+  if [ -n "${GITHUB_TOKEN:-}" ]; then _auth=(-H "Authorization: Bearer $GITHUB_TOKEN");
+  elif [ -n "${GH_TOKEN:-}" ]; then _auth=(-H "Authorization: Bearer $GH_TOKEN"); fi
+  if bash <(curl -fsSL --ssl-no-revoke "${_auth[@]}" "$ODIN_INSTALL_URL") --service ares-devtool --release; then
     success "[odin] Consumidor liberado."
   else
     warn "[odin] --release terminó con advertencias (si Odin no responde, liberá a mano: bash <(curl -fsSL --ssl-no-revoke $ODIN_INSTALL_URL) --service ares-devtool --release)"

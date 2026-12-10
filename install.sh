@@ -65,7 +65,10 @@ resolve_repo() {
 resolve_repo
 
 info "Asegurando runtimes via Odin..."
-bash <(curl -fsSL --ssl-no-revoke "$ODIN_INSTALL_URL") --service ares-devtool --need python
+_auth=()
+if [ -n "${GITHUB_TOKEN:-}" ]; then _auth=(-H "Authorization: Bearer $GITHUB_TOKEN");
+elif [ -n "${GH_TOKEN:-}" ]; then _auth=(-H "Authorization: Bearer $GH_TOKEN"); fi
+bash <(curl -fsSL --ssl-no-revoke "${_auth[@]}" "$ODIN_INSTALL_URL") --service ares-devtool --need python
 
 # resolve python (prefer odin). En Windows `python3` suele ser el stub de la
 # Microsoft Store ("Python was not found"): está en el PATH pero no corre.
