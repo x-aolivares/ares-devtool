@@ -489,6 +489,13 @@ src/ares_devtool/
     └── admin.py       # setup, new, list, doctor...
 ```
 
+## Flujo de ramas
+
+Sin rama `development` (eliminada): todo nace de `master`. `release/<CODIGO>` y
+`feature/<CODIGO>-<descripcion>` nacen de `master`; el PR de una feature va a
+**su** release y el de la release solo a `master` (merge commit). Lo valida
+`.github/workflows/validation-for-the-branch-workflow.yml`.
+
 ## Desinstalar
 
 ```bash
