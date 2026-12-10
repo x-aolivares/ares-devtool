@@ -3,7 +3,7 @@
 Shortcuts del día a día para Git Bash (comandos `gfp`, `gcp`, `gsync`, etc.).
 Parte del ecosistema `Odin/Horus/Ares`: los runtimes base se gestionan con [Odin](https://github.com/x-aolivares/odin-devtool) (source of truth).
 
-## Instalación
+## Instalación (bootstrap)
 
 ```bash
 git clone https://github.com/x-aolivares/ares-devtool.git
@@ -12,12 +12,7 @@ bash install.sh
 eval "$(ares setup)"        # una sola vez: instala bloque + aplica en esta terminal
 ```
 
-`install.sh` hace dos cosas:
-
-1. asegura los runtimes necesarios via **Odin** (`--service ares-devtool --need python`)
-2. instala el paquete en modo editable (`pip install -e .`)
-
-> Odin instala runtimes en `~/.odin/tools` y registra el consumidor. Si otro devtool usa la misma dependencia, no se borra al desinstalar Ares.
+Instala/clona el proyecto y deja listo el toolchain completo (idempotente). Requiere **Git** y Git Bash (o MSYS2/UCRT64). Ver [Qué instala el bootstrap](#qué-instala-el-bootstrap) y [Configuración](#configuración).
 
 ### Instalación manual (dev)
 
@@ -26,7 +21,27 @@ pip install -e .
 eval "$(ares setup)"
 ```
 
-`ares setup` hace tres cosas:
+## Desinstalación
+
+```bash
+eval "$(ares teardown)"
+pip uninstall ares-devtool
+# liberar runtimes en Odin (borra solo los que no usa nadie más)
+bash <(curl -fsSL https://raw.githubusercontent.com/x-aolivares/odin-devtool/master/install.sh) --service ares-devtool --release
+```
+
+## Qué instala el bootstrap
+
+`install.sh` hace dos cosas:
+
+1. **Python** — asegura el runtime necesario vía **Odin** (`--service ares-devtool --need python`), en `~/.odin/tools/python` (registrado como consumidor de Ares).
+2. **Backend** — instala el paquete en modo editable (`pip install -e .`), que deja el comando `ares` disponible.
+
+> Odin instala runtimes en `~/.odin/tools` y registra el consumidor. Si otro devtool usa la misma dependencia, no se borra al desinstalar Ares.
+
+## Configuración
+
+La configuración vive en el `.env` del repo (ver `.env.example`): rutas de workspaces y worktrees, properties de versión de los `pom.xml`, etc. `ares setup` deja la integración de shell lista:
 
 1. escribe `~/.config/ares/shortcuts.sh` (los aliases)
 2. deja un bloque idempotente en `~/.bashrc` que agrega `Scripts/` al PATH y sourcea ese archivo
@@ -37,7 +52,19 @@ aplica con `eval "$(...)"`: el stdout de `ares setup` es código shell, y toda
 salida humana va a stderr. Si lo corrés a pelo (sin `eval`), te imprime el
 comando exacto que tenés que correr.
 
-## Uso
+## Actualizar
+
+Después de cada cambio/commit:
+
+```bash
+git pull
+pip install -e .
+eval "$(ares setup)"        # solo si cambió la integración de shell
+```
+
+## Comandos
+
+### Git
 
 ```bash
 gfp                     # git fetch --prune + git pull (rama actual)
@@ -62,7 +89,9 @@ ggl 5                   # git log --stat de los últimos 5
 Todos funcionan igual con el prefijo (`ares gfp develop`): el alias es un wrapper
 de una línea, así que no hay forma de que diverjan.
 
-### Worktrees por historia
+### Worktrees
+
+#### Worktrees por historia
 
 Un worktree se crea en `<WORKTREES_PATH>/<rama>/<proyecto>`, así que una misma
 historia puede tener varios proyectos adentro.
@@ -82,7 +111,7 @@ gaw rm TASK-3250 --force       # fuerza worktrees con cambios sin commitear
 - `rm` es palabra reservada (no podés crear una rama llamada así).
 - `gaw rm` no borra ramas git: solo worktrees y las carpetas que quedan vacías.
 
-### Worktrees de todos los repos
+#### Worktrees de todos los repos
 
 ```bash
 gaw-all --work-branch feature/X                 # todos los repos
@@ -97,7 +126,7 @@ todos los repos git. Si la rama release no existe en `origin`, usa
 `--default-branch` (default: `master`). Una carpeta que ya existe y no es un
 worktree se rechaza salvo que pases `--force`.
 
-### Sincronizar todos los repos
+#### Sincronizar todos los repos
 
 ```bash
 gsync-all                                          # todos los repos
@@ -112,7 +141,9 @@ pediste, guarda cambios en stash, fusiona la rama remota y restaura el stash.
 Si hay conflictos, el merge queda sin resolver para que lo arregles a mano
 (salvo `--abort-on-conflict`). El log queda en `<root>/sync-all.log`.
 
-### Actualizar versiones de los pom.xml
+### Maven
+
+#### Actualizar versiones de los pom.xml
 
 ```bash
 mbump transaction- --version 2.0.0
@@ -129,7 +160,7 @@ Las properties de versión se configuran en el `.env` con
 `POM_VERSION_PROPERTIES` (separadas por comas o espacios). Es la única fuente de
 verdad: si no está definido, `mbump` falla.
 
-### Compilar e instalar con Maven
+#### Compilar e instalar con Maven
 
 ```bash
 mbuild transaction-
@@ -143,7 +174,7 @@ mbuild transaction- --dry-run        # muestra los comandos, no ejecuta
 `library`, `parent`, `cross-model-json`, `model-domain`) y después el resto. Si
 un módulo falla, corta salvo `--keep-going`.
 
-### Flujo completo: bump + build
+#### Flujo completo: bump + build
 
 ```bash
 cd /c/Development/workspaces
@@ -178,7 +209,7 @@ Al terminar, `mrun` muestra cuánto tardó cada app y el tiempo total:
   ⏱️  Tiempo total: 43.1s
 ```
 
-### Ajustes locales de prueba (mlocal)
+#### Ajustes locales de prueba (mlocal)
 
 ```bash
 cd /c/Development/worktrees/<rama>
@@ -221,7 +252,8 @@ terminan en `.source` ni las que contienen `cloud-event` (identifican al propio 
 Los finales de linea (CRLF/LF) de cada archivo se conservan. Los originales se guardan en
 `~/.config/ares/mlocal-state.json`; `--revert` no pisa un archivo que cambio despues de
 `mlocal` salvo que pases `--force`. Nada se commitea.
-### Debug de varias apps en IntelliJ
+
+#### Debug de varias apps en IntelliJ
 
 `mrun --debug` levanta cada app con un puerto JDWP distinto:
 
@@ -259,7 +291,7 @@ Las apps arrancan con `suspend=n`, así que no esperan al IDE. Los breakpoints
 funcionan en cuanto IntelliJ se adjunta. `mstatus` también muestra el puerto de
 debug de cada app.
 
-### Recarga en caliente (mrun --devtools + mcompile)
+#### Recarga en caliente (mrun --devtools + mcompile)
 
 Para probar un cambio sin reconstruir con Maven cada app:
 
@@ -311,7 +343,8 @@ Limites: un reinicio recrea el contexto de Spring (consumidores Kafka, pools de
 Hikari) y se pierde una transaccion que estuviera a medio procesar. `mcompile` no
 detecta archivos borrados. Si no se puede deducir la version de Spring Boot,
 define `DTC_DEVTOOLS_VERSION` (ej: `4.2.0`); `DTC_M2_REPO` cambia la ruta del repo local.
-### Flujo de trabajo local (de punta a punta)
+
+#### Flujo de trabajo local (de punta a punta)
 
 Todo se corre desde la carpeta del worktree (`cd /c/Development/worktrees/<rama>`).
 
@@ -363,7 +396,10 @@ mlocal --revert      # deja los repos como estaban; SIEMPRE antes de commitear
 `root` y el cambio de `getSecretPassword`. Si editaste un archivo despues de `mlocal`, lo
 omite y avisa; revisa su diff antes de usar `--force`, que restaura el original y descarta
 tus ediciones en ese archivo.
-### Ver un Markdown en el navegador (mdopen)
+
+### Utilidades
+
+#### Ver un Markdown en el navegador (mdopen)
 
 ```bash
 mdopen                 # ./README.md; si no hay, el README de ares
@@ -377,6 +413,29 @@ claro/oscuro segun el sistema) y lo abre con el navegador por defecto. El HTML q
 `~/.config/ares/md-preview/`; los links e imagenes relativos apuntan a la carpeta del `.md`.
 El HTML crudo dentro del Markdown se escapa. Para ver cambios, vuelve a correr `mdopen` y
 recarga la pestana.
+
+| | |
+|---|---|
+| `ares setup` | instala integración (ver arriba) |
+| `ares-reload` | regenera aliases y los recarga en la terminal |
+| `ares new <nombre>` | crea un comando nuevo |
+| `ares list [--all]` | qué shortcuts hay |
+| `ares doctor` | diagnóstico: git, PATH, bloque, archivo |
+| `ares teardown` | desinstala todo (`eval "$(ares teardown)"` limpia la sesión) |
+| `gaw-all` | crea worktrees de todos los repos que matcheen un patrón |
+| `gsync-all` | sincroniza todos los repos que matcheen un patrón |
+| `mbump` | actualiza versiones y properties de los `pom.xml` |
+| `mbuild` | `mvn clean install` en orden de dependencia |
+| `mrun` / `mstop` | levanta / detiene apps Spring Boot con Maven |
+| `mstatus` | muestra las apps levantadas por `ares` |
+| `mlocal` | aplica / revierte los ajustes locales de prueba |
+| `mcompile` | compila solo los modulos con cambios; con `mrun --devtools` reinicia esas apps |
+| `mdopen` | abre un Markdown renderizado en el navegador |
+
+En todos los comandos masivos, si omitís el patrón se aplica a todos los
+proyectos del scope correspondiente: repos git, repos con `pom.xml` o apps
+Spring Boot.
+
 ## Crear un comando nuevo
 
 ```bash
@@ -394,7 +453,6 @@ El archivo que te deja es este:
 
 from ..registry import command
 # from ..params import branch, checkout
-
 
 @command(
     "gdeploy",
@@ -429,30 +487,6 @@ shell(
 Argumentos compartidos viven en `params.py` (`branch`, `target_branch`, `create`,
 `checkout`, `remote`, `commits`, `no_pull`, `limit`) y se reutilizan con
 `args=[branch, checkout]`.
-
-## Comandos de ares
-
-| | |
-|---|---|
-| `ares setup` | instala integración (ver arriba) |
-| `ares-reload` | regenera aliases y los recarga en la terminal |
-| `ares new <nombre>` | crea un comando nuevo |
-| `ares list [--all]` | qué shortcuts hay |
-| `ares doctor` | diagnóstico: git, PATH, bloque, archivo |
-| `ares teardown` | desinstala todo (`eval "$(ares teardown)"` limpia la sesión) |
-| `gaw-all` | crea worktrees de todos los repos que matcheen un patrón |
-| `gsync-all` | sincroniza todos los repos que matcheen un patrón |
-| `mbump` | actualiza versiones y properties de los `pom.xml` |
-| `mbuild` | `mvn clean install` en orden de dependencia |
-| `mrun` / `mstop` | levanta / detiene apps Spring Boot con Maven |
-| `mstatus` | muestra las apps levantadas por `ares` |
-| `mlocal` | aplica / revierte los ajustes locales de prueba |
-| `mcompile` | compila solo los modulos con cambios; con `mrun --devtools` reinicia esas apps |
-| `mdopen` | abre un Markdown renderizado en el navegador |
-
-En todos los comandos masivos, si omitís el patrón se aplica a todos los
-proyectos del scope correspondiente: repos git, repos con `pom.xml` o apps
-Spring Boot.
 
 ## Estructura
 
@@ -495,15 +529,6 @@ Sin rama `development` (eliminada): todo nace de `master`. `release/<CODIGO>` y
 `feature/<CODIGO>-<descripcion>` nacen de `master`; el PR de una feature va a
 **su** release y el de la release solo a `master` (merge commit). Lo valida
 `.github/workflows/validation-for-the-branch-workflow.yml`.
-
-## Desinstalar
-
-```bash
-eval "$(ares teardown)"
-pip uninstall ares-devtool
-# liberar runtimes en Odin (borra solo los que no usa nadie más)
-bash <(curl -fsSL https://raw.githubusercontent.com/x-aolivares/odin-devtool/master/install.sh) --service ares-devtool --release
-```
 
 ## Requisitos
 
