@@ -8,7 +8,7 @@
 #   bash install.sh
 #
 # Uso (one-liner, instala/clona si hace falta):
-#   bash <(curl -fsSL https://raw.githubusercontent.com/x-aolivares/ares-devtool/master/install.sh)
+#   bash <(curl -fsSL --ssl-no-revoke https://raw.githubusercontent.com/x-aolivares/ares-devtool/master/install.sh)
 #
 # (la forma con pipe `curl ... | bash` también funciona, pero no puede recargar
 #  la shell actual automáticamente; en ese caso ejecuta: eval "$(ares setup)")
