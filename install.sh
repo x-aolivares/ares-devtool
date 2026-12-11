@@ -113,6 +113,25 @@ case ":$PATH:" in
 esac
 hash -r 2>/dev/null || true
 
+# En Windows, PowerShell/CMD leen el PATH de Usuario del sistema (no
+# ~/.bashrc): persistir ahí el Scripts de `ares` para que exista fuera de Bash.
+case "$(uname -s 2>/dev/null || echo unknown)" in
+  MINGW*|MSYS*|CYGWIN*)
+    if [ -n "$ARES_SCRIPTS" ] && command -v powershell.exe >/dev/null 2>&1; then
+      _win_dir="$(cygpath -w "$ARES_SCRIPTS" 2>/dev/null || win_to_posix "$ARES_SCRIPTS")"
+      powershell.exe -NoProfile -Command "
+        \$p = [Environment]::GetEnvironmentVariable('Path', 'User')
+        \$parts = @()
+        if (\$p) { \$parts = \$p -split ';' | Where-Object { \$_ -ne '' } }
+        if (\$parts -notcontains '$_win_dir') {
+          [Environment]::SetEnvironmentVariable('Path', ((\$parts + '$_win_dir') -join ';'), 'User')
+        }
+      " >/dev/null 2>&1 || true
+      info "PATH de Usuario de Windows actualizado: $_win_dir"
+    fi
+    ;;
+esac
+
 if command -v ares >/dev/null 2>&1; then
   ok "ares: $(command -v ares)"
 else

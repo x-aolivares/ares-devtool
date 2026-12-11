@@ -152,6 +152,25 @@ uninstall_package() {
         success "[pkg] Entrypoint eliminado: $scripts_dir/$name"
       fi
     done
+    # Simétrico a install: quitar el Scripts del PATH de Usuario de Windows.
+    case "$(uname -s 2>/dev/null || echo unknown)" in
+      MINGW*|MSYS*|CYGWIN*)
+        if command -v powershell.exe >/dev/null 2>&1; then
+          local win_dir
+          win_dir="$(cygpath -w "$scripts_dir" 2>/dev/null || printf '%s' "$scripts_dir" | sed -E 's#^/([A-Za-z])/#\U\1:\\#; s#/#\\#g')"
+          if [ -n "$win_dir" ]; then
+            powershell.exe -NoProfile -Command "
+              \$p = [Environment]::GetEnvironmentVariable('Path', 'User')
+              if (\$p) {
+                \$parts = \$p -split ';' | Where-Object { \$_ -ne '' -and \$_ -ne '$win_dir' }
+                [Environment]::SetEnvironmentVariable('Path', (\$parts -join ';'), 'User')
+              }
+            " >/dev/null 2>&1 || true
+            success "[pkg] PATH de Usuario limpio: $win_dir"
+          fi
+        fi
+        ;;
+    esac
   fi
 }
 
