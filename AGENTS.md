@@ -1,0 +1,208 @@
+# ares-devtool — Agent Instructions
+
+## Nombrado de iniciativas
+
+Todo trabajo se agrupa en una **iniciativa**: un cambio pequeño y entregable, con un
+nombre que el equipo reconoce (ej. "Ares sin Kafka local"). Este repo no tiene
+tracker de tickets, así que el **código de la iniciativa** se genera con una regla fija:
+
+```
+<SIGLAS>-<AAAAMM>          ejemplo: ARS-202612
+```
+
+- **SIGLAS**: primera letra de cada palabra del nombre, en mayúsculas y sin acentos.
+  Solo se omiten estas palabras: `de, del, la, las, el, los, en, y, a, un, una`.
+  Quedan entre 2 y 8 letras.
+  - "Ares bootstrap" → `ARS`
+  - "Yappy comercial en otros bancos" → `YCOB`
+- **AAAAMM**: año y mes en que se definió la iniciativa (`date +%Y%m`). Es fijo: no
+  cambia aunque el trabajo siga el mes siguiente.
+
+### Cómo crear una iniciativa (agentes)
+
+1. Pídele al mantenedor el **nombre de la iniciativa en palabras**. No lo inventes
+   ni lo deduzcas.
+2. Calcula las siglas con la regla, propón el código (ej. `ARS-202612`) y **espera
+   su confirmación**. Si salen menos de 2 o más de 8 letras, pídele las siglas.
+3. Verifica que no exista: `git ls-remote --heads origin "release/<CODIGO>"`. Si
+   existe, detente y pregunta: ¿es la misma iniciativa (se reutiliza) o es otra
+   (hay que cambiar las siglas)?
+4. Con el código confirmado: trabaja directo sobre `master` (ver **Workflow**):
+   no hace falta rama `release/<CODIGO>` ni PR por cada cambio. Si el mantenedor
+   pide explícitamente el flujo completo, créala desde `origin/master` y pushéala
+   sin commits; luego crea `feature/<CODIGO>-<descripcion-corta>` también desde
+   `origin/master`.
+
+La descripción corta va en minúsculas y con guiones
+(`feature/ARS-202612-quitar-compose`). Varias features de la misma iniciativa
+comparten el código y cambian la descripción.
+
+## Ramas
+
+El repo tiene ramas protegidas (rulesets de GitHub). Un `git push` directo a una
+rama protegida falla para quien no sea admin, y no hay que intentar rodearlo.
+
+**Modo de trabajo actual (fase de desarrollo, mantenedor único):** el mantenedor
+tiene bypass de administrador (`always`) en los rulesets, así que **commitea y
+pushea directo a `master`** al cerrar cada tarea (ver **Workflow**). Los repos
+quedan **públicos** (para que los one-liners por `curl` funcionen sin token); el
+bypass es por **rol de cuenta** (admin), no por protocolo SSH/HTTPS — GitHub no
+distingue el transporte. Cualquier otro colaborador sigue obligado al flujo
+completo de PR (feature → release → master).
+
+| Rama | Qué es | Nace de | Va hacia |
+|---|---|---|---|
+| `master` | Producto final, lo que usa el usuario | — | — |
+| `release/<CODIGO>` | Un entregable pequeño (días, no meses) | `master` | `master` |
+| `feature/<CODIGO>-<descripcion>` | El trabajo concreto de una iniciativa | `master` | `release/<CODIGO>` |
+
+No hay rama `development` (eliminada): todo nace de `master`.
+
+Reglas:
+
+- En el día a día **se trabaja directo sobre `master`** (push del mantenedor con
+  bypass). El flujo feature/release/PR queda para cuando el mantenedor lo pida
+  explícitamente o para otros colaboradores.
+- **Nunca** commitees ni pushees a `master` ni `release/*` si no sos admin
+  (sin bypass, GitHub lo rechaza).
+- El `<CODIGO>` (`SIGLAS-AAAAMM`) es el mismo en la release, en la feature y en
+  el scope de los commits.
+- El PR de una feature va **solo** hacia su `release/<CODIGO>`; el de la release
+  va solo a `master`, y lo abre/aprueba el mantenedor.
+- Cualquier otra combinación origen → destino la rechaza el check
+  `validar-flujo-de-ramas`. Una release debe cumplir
+  `^release/[A-Z]{2,8}-20[0-9]{2}(0[0-9]|1[0-2])$`.
+- Si vas a abrir PRs y `git branch --show-current` no devuelve una
+  `feature/<CODIGO>-...` válida, **detente y pregunta** antes de modificar nada.
+- Si la iniciativa no tiene su `release/<CODIGO>`, sigue
+  [Cómo crear una iniciativa](#cómo-crear-una-iniciativa-agentes). No uses otra rama.
+
+### Cómo está protegido
+
+- `.github/workflows/validation-for-the-branch-workflow.yml`: valida origen → destino en cada PR.
+- Rulesets sobre `master` y `release/**`: PR obligatorio, checks obligatorios
+  (`validar-flujo-de-ramas` y `Backend (pytest)`), sin force push, sin borrado.
+  **Bypass `always` para el rol Admin** (el mantenedor pushea directo).
+- Método de merge: `squash` para feature → release; `merge` para release → master.
+- **Los nombres de los checks son parte del contrato.** Renombrar un job de
+  `ci.yml` o de `validation-for-the-branch-workflow.yml` rompe el ruleset: el check
+  requerido deja de existir y todos los PR quedan bloqueados. Si hay que renombrar
+  uno, se actualiza el ruleset en el mismo cambio.
+
+## Versioning
+
+La versión de `pyproject.toml` se sube **una sola vez por release**, antes de
+mergearla a `master`. **Las ramas `feature/*` no tocan la versión** (en el modo
+directo a `master`, solo se bumpea cuando el mantenedor lo pide o al cerrar un
+release): si dos cambios la subieran, cada PR chocaría con el otro.
+
+| Tipo de cambio | Formato | Rango | Ejemplo |
+|---|---|---|---|
+| Ajuste pequeño (bug fix, tweak) | `0.2.x` | x: 0–9 | `0.2.0` → `0.2.1` |
+| Ajuste significativo | `0.x.0` | x: 0–9 | `0.2.0` → `0.3.0` |
+| Nueva funcionalidad mayor | `x.0.0` | x: 0–∞ | `0.2.0` → `1.0.0` |
+
+Si el release agrupa varios cambios, la versión la define el de mayor alcance.
+
+## Principles
+
+- **Modular** — cada dominio en su propio módulo (`core/`, `commands/`, `shell/`)
+- **Retrocompatible** — no romper comandos existentes
+- **Versionable** — todo cambio se commitea y se pushea a `master` al cerrar la tarea (ver **Workflow**)
+
+## Workflow
+
+When a user requests an adjustment:
+
+1. Verify the branch: normally you work **on `master`** (direct push, admin
+   bypass). If the maintainer asked for PR flow, verify
+   `feature/<CODIGO>-<descripcion>` with a valid `<CODIGO>` (`SIGLAS-AAAAMM`).
+2. Make the code change (do **not** touch `version` in `pyproject.toml` unless
+   the maintainer asks for a bump/release).
+3. Run the gate: `python -m pytest -q` (install the package first if the env
+   is bare: `python -m pip install -e .`).
+4. `git add -A && git commit -m "tipo(<CODIGO>): descripción concisa"`
+5. **Close every task by pushing to `master` immediately**:
+   `git push origin master` (direct, admin bypass). Done means *remote*:
+   verify `git status` is clean and `origin/master` has the new commit.
+   Only open a PR (feature → release) when the maintainer explicitly asks
+   for the full flow; never leave work sitting only on a feature branch.
+
+The initiative code goes in the scope of the message — see
+[Commit message format](#commit-message-format).
+
+## Release
+
+Lo hace el mantenedor (o un agente a pedido suyo) en `master` directo (fase de
+desarrollo actual):
+
+1. Subir `version` en `pyproject.toml` según la tabla de [Versioning](#versioning)
+2. Commit: `chore(<CODIGO>): bump versión a X.Y.Z`
+3. `git push origin master` y verificar que el remoto lo tenga
+
+Con flujo completo (para otros colaboradores o cuando lo pida el mantenedor):
+PR de `release/<CODIGO>` → `master` con método de merge `merge`, y su aprobación.
+
+## CI
+
+`.github/workflows/ci.yml` is where the gate really runs. It runs on every PR
+towards `master` and `release/**`, **without `paths` filters**:
+a required check that does not run leaves the PR blocked forever. The job
+`Backend (pytest)` is a required check in the rulesets: do not rename it
+(see [Ramas](#ramas)).
+
+## Repo hygiene
+
+Caches and machine-local artifacts do not go in the repo (`.pytest_cache/`,
+egg-info dirs). If you see one of them staged, it is a mistake, not a convention.
+
+## Commit message format
+
+Use conventional commits (tipo en inglés, descripción en español) **con el código de la iniciativa en el scope**:
+
+```
+tipo(<CODIGO>): descripción concisa en español
+```
+
+- `feat(ARS-202612):` — new feature
+- `fix(ARS-202612):` — bug fix
+- `refactor(ARS-202612):` — code restructuring
+- `docs:` — documentation only
+- `chore:` — tooling, config, dependencies
+
+El **código de la iniciativa** (`SIGLAS-AAAAMM`, ver [Nombrado de iniciativas](#nombrado-de-iniciativas))
+es el mismo que va en las ramas (`feature/ARS-202612-...`, `release/ARS-202612`). Números de
+GitHub (`#12`) son otra cosa y no van en el scope.
+
+Reglas del scope:
+
+- **Obligatorio** para `feat`, `fix` y `refactor`: todo cambio de comportamiento lleva su iniciativa.
+- **Opcional** para `chore` y `docs`: esas cosas no siempre pertenecen a una iniciativa.
+- Sale de la rama actual: `master` → usa la iniciativa en curso; `feature/ARS-202612-quitar-compose` → `ARS-202612`.
+- Si el trabajo no tiene iniciativa todavía, **créala primero** (ver
+  [Cómo crear una iniciativa](#cómo-crear-una-iniciativa-agentes)) y recién ahí
+  commiteá. No inventar un código.
+- Un commit que cubre varias iniciativas va con la principal en el scope; las demás se mencionan en el
+  cuerpo.
+
+El mensaje debe ser descriptivo: sujeto corto en español y, si el cambio es grande, un cuerpo
+con viñetas detallando qué se tocó.
+
+> El historial anterior usaba el sufijo `(#2)` al final del asunto
+> o códigos `REP-XXXXXX`. Esos formatos quedan superados: el código de la iniciativa va ahora en el scope. No
+> reescribas historia para adaptarlo.
+
+Ejemplos:
+
+```
+feat(ARS-202612): quitar Kafka del entorno de desarrollo local
+fix(ARS-202612): el comando setup no falla si falta el compose
+refactor(YCOB-202701): agrupar los repos por dependencia
+chore: bumpear ruff a 0.15
+```
+
+## Config files
+
+Files under `.env` (without `.example`) are machine-local and must never be
+committed. Never commit real credentials or environment-specific values.
+Always update the `.env.example` template when the config shape changes.
