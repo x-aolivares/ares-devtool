@@ -114,19 +114,27 @@ Si el release agrupa varios cambios, la versión la define el de mayor alcance.
 
 When a user requests an adjustment:
 
-1. Verify the branch: normally you work **on `master`** (direct push, admin
-   bypass). If the maintainer asked for PR flow, verify
-   `feature/<CODIGO>-<descripcion>` with a valid `<CODIGO>` (`SIGLAS-AAAAMM`).
+1. Start from `master`: create the work branch
+   `feature/<CODIGO>-<descripcion>` from `origin/master` and work there.
+   (Direct edits on `master` are only for the maintainer's own one-line
+   tweaks; the default for every requested change is the feature branch.)
 2. Make the code change (do **not** touch `version` in `pyproject.toml` unless
    the maintainer asks for a bump/release).
 3. Run the gate: `python -m pytest -q` (install the package first if the env
    is bare: `python -m pip install -e .`).
-4. `git add -A && git commit -m "tipo(<CODIGO>): descripción concisa"`
-5. **Close every task by pushing to `master` immediately**:
-   `git push origin master` (direct, admin bypass). Done means *remote*:
+4. `git add -A && git commit -m "tipo(<CODIGO>): descripción concisa"` (on the
+   feature branch)
+5. **Regression before merge (mandatory)**: re-run the gate plus a real
+   end-to-end pass of the touched flow (full `install.sh`/`uninstall.sh`
+   run). Only when the result is correct end-to-end ("perfecto tal cual")
+   do you merge.
+6. **Close every task by merging to `master` and pushing immediately**:
+   `git checkout master && git merge --no-ff feature/<CODIGO>-<desc> &&
+   git push origin master` (direct, admin bypass). Done means *remote*:
    verify `git status` is clean and `origin/master` has the new commit.
-   Only open a PR (feature → release) when the maintainer explicitly asks
-   for the full flow; never leave work sitting only on a feature branch.
+   Delete the feature branch after merging. Only open a PR
+   (feature → release) when the maintainer explicitly asks for the full
+   flow; never leave work sitting only on a feature branch.
 
 The initiative code goes in the scope of the message — see
 [Commit message format](#commit-message-format).
