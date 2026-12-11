@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ares-devtool"
-version = "1.1.0"
+version = "1.1.1"
 description = "Ares Devtool: shortcuts de terminal para el día a día (git, maven, worktrees, etc.)"
 requires-python = ">=3.14"
 dynamic = ["dependencies", "optional-dependencies"]
