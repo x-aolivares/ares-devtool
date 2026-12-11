@@ -33,20 +33,6 @@ def go_to_workspace(args) -> str:
     return f'cd "{workspace}"'
 
 
-@shell_command("gth", "go to project home", args=[])
-def go_to_workspace(args) -> str:
-    vr = Path(__file__).resolve().parent.parent.parent.parent.as_posix()
-    return f"cd {vr}"
-
-
-@shell_command("rt", "reload terminal", args=[setup])
-def go_to_workspace(args) -> str:
-    if not args.setup or args.setup != "setup":
-        return f"source ~/.bashrc"
-
-    return 'ares setup && eval "$(ares setup)"'
-
-
 @shell_command("gtwt", "cd a la carpeta de worktrees de una historia", args=[path])
 def go_to_worktree(args) -> str:
     root = load_settings().worktree_path

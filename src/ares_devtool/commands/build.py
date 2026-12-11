@@ -102,9 +102,10 @@ def _print_changes(changes, dry_run_mode: bool) -> None:
 # ---------------------------------------------------------------- comandos
 
 @command(
-    "mbump",
+    "version",
     "actualiza versiones y properties en los pom.xml (sin compilar)",
     args=[mbump_args],
+    aliases=("mbump",),
 )
 def mbump(a) -> int:
     settings = load_settings()
@@ -160,9 +161,10 @@ def mbump(a) -> int:
 
 
 @command(
-    "mbuild",
+    "build",
     "compila e instala con Maven los módulos que matcheen un patrón",
     args=[mbuild_args],
+    aliases=("mbuild",),
 )
 def mbuild(a) -> int:
     settings = load_settings()

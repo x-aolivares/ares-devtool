@@ -18,8 +18,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=f"ares {version('ares_devtool')}")
     sub = p.add_subparsers(dest="command", required=True)
 
+    seen: set[str] = set()
     for cmd in sorted(COMMANDS.values(), key=lambda c: c.name):
-        sp = sub.add_parser(cmd.name, help=cmd.help, description=cmd.help)
+        if cmd.name in seen:
+            continue  # alias del mismo comando: no crear subparser duplicado
+        seen.add(cmd.name)
+        sp = sub.add_parser(cmd.name, aliases=list(cmd.aliases), help=cmd.help, description=cmd.help)
         for add_args in cmd.args:
             add_args(sp)
         sp.set_defaults(func=cmd.run)

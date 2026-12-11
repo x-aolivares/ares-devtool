@@ -1,6 +1,6 @@
 # Ares Devtool (ares)
 
-Shortcuts del día a día para Git Bash (comandos `gfp`, `gcp`, `gsync`, etc.).
+Shortcuts del día a día para Git Bash (comandos `pull`, `pull`, etc.).
 Parte del ecosistema `Odin/Horus/Ares`: los runtimes base se gestionan con [Odin](https://github.com/x-aolivares/odin-devtool) (source of truth).
 
 ## Instalación (bootstrap)
@@ -72,17 +72,11 @@ eval "$(ares setup)"        # solo si cambió la integración de shell
 ### Git
 
 ```bash
-gfp                     # git fetch --prune + git pull (rama actual)
-gfp develop             # git pull origin develop (sin tocar tu rama)
-gfp develop --checkout  # fetch + checkout develop + pull
+pull                     # git fetch --prune + git pull (rama actual)
+pull develop             # git pull origin develop (sin tocar tu rama)
+pull develop --checkout  # fetch + checkout develop + pull
 
-gcp develop abc123      # fetch + checkout + pull --rebase + cherry-pick -x
-gcp develop abc123 def  # varios commits
-gcp develop abc123 --no-pull
 
-gco develop             # git checkout
-gco develop -b          # git checkout -b
-gsync                   # fetch --prune + pull --rebase
 gs                      # git status -sb
 gl                      # git log --oneline -n 10
 gl 30                   # -n 30
@@ -102,11 +96,11 @@ Un worktree se crea en `<WORKTREES_PATH>/<rama>/<proyecto>`, así que una misma
 historia puede tener varios proyectos adentro.
 
 ```bash
-gaw feature/X                 # crea el worktree desde la rama actual
-gaw feature/X develop         # ... desde origin/develop
-gaw rm TASK-3250               # borra TODOS los proyectos de la historia
-gaw rm TASK-3250 --dry-run     # muestra qué borraría, sin tocar nada
-gaw rm TASK-3250 --force       # fuerza worktrees con cambios sin commitear
+worktree feature/X                 # crea el worktree desde la rama actual
+worktree feature/X develop         # ... desde origin/develop
+worktree rm TASK-3250               # borra TODOS los proyectos de la historia
+worktree rm TASK-3250 --dry-run     # muestra qué borraría, sin tocar nada
+worktree rm TASK-3250 --force       # fuerza worktrees con cambios sin commitear
 ```
 
 - `WORKTREE_PATH` (en `.env` o variable de entorno) default:
@@ -119,10 +113,10 @@ gaw rm TASK-3250 --force       # fuerza worktrees con cambios sin commitear
 #### Worktrees de todos los repos
 
 ```bash
-gaw-all --work-branch feature/X                 # todos los repos
-gaw-all transaction- --work-branch feature/X
-gaw-all transaction- --work-branch feature/X --release-branch release/1.0
-gaw-all transaction- --work-branch feature/X --from /c/Development/workspaces --dry-run
+worktrees --work-branch feature/X                 # todos los repos
+worktrees transaction- --work-branch feature/X
+worktrees transaction- --work-branch feature/X --release-branch release/1.0
+worktrees transaction- --work-branch feature/X --from /c/Development/workspaces --dry-run
 ```
 
 Busca en `WORKSPACE_PATH` (o `--from`) las carpetas que matcheen el patrón y crea
@@ -134,11 +128,11 @@ worktree se rechaza salvo que pases `--force`.
 #### Sincronizar todos los repos
 
 ```bash
-gsync-all                                          # todos los repos
-gsync-all my-service-                              # solo los que matcheen el patron
-gsync-all my-service- --update-from performance/upgrade
-gsync-all my-service- --work-branch wb/TASK-1
-gsync-all my-service- --resolve-stash theirs --abort-on-conflict
+sync                                          # todos los repos
+sync my-service-                              # solo los que matcheen el patron
+sync my-service- --update-from performance/upgrade
+sync my-service- --work-branch wb/TASK-1
+sync my-service- --resolve-stash theirs --abort-on-conflict
 ```
 
 Para cada repo: `git fetch --prune`, cambia (o crea) la rama de trabajo si la
@@ -151,30 +145,30 @@ Si hay conflictos, el merge queda sin resolver para que lo arregles a mano
 #### Actualizar versiones de los pom.xml
 
 ```bash
-mbump transaction- --version 2.0.0
-mbump "interbanking-" --version 2.0.0 --java-version 25
-mbump "interbanking-" --dry-run
+version transaction- --version 2.0.0
+version "interbanking-" --version 2.0.0 --java-version 25
+version "interbanking-" --dry-run
 ```
 
-`mbump` solo toca los poms: properties de versión, `java.version` y
+`version` solo toca los poms: properties de versión, `java.version` y
 `maven.compiler.*`, el `<parent>` interno y la versión propia del proyecto.
 Preserva comentarios y formato, y no compila nada. Si un pom falla, sigue con
 los demás y devuelve exit 1.
 
 Las properties de versión se configuran en el `.env` con
 `POM_VERSION_PROPERTIES` (separadas por comas o espacios). Es la única fuente de
-verdad: si no está definido, `mbump` falla.
+verdad: si no está definido, `version` falla.
 
 #### Compilar e instalar con Maven
 
 ```bash
-mbuild transaction-
-mbuild transaction- --tests          # sin -DskipTests
-mbuild transaction- --keep-going     # no corta si un módulo falla
-mbuild transaction- --dry-run        # muestra los comandos, no ejecuta
+build transaction-
+build transaction- --tests          # sin -DskipTests
+build transaction- --keep-going     # no corta si un módulo falla
+build transaction- --dry-run        # muestra los comandos, no ejecuta
 ```
 
-`mbuild` no modifica poms: solo ejecuta `mvn clean install -DskipTests` (o sin
+`build` no modifica poms: solo ejecuta `mvn clean install -DskipTests` (o sin
 `-DskipTests` con `--tests`). Ordena primero los módulos core (`dependencies`,
 `library`, `parent`, `cross-model-json`, `model-domain`) y después el resto. Si
 un módulo falla, corta salvo `--keep-going`.
@@ -183,31 +177,31 @@ un módulo falla, corta salvo `--keep-going`.
 
 ```bash
 cd /c/Development/workspaces
-mbump "interbanking-" --version 2.0.0 && mbuild "interbanking-"
+version "interbanking-" --version 2.0.0 && mbuild "interbanking-"
 ```
 
-Son comandos independientes a propósito: `mbump` no compila y `mbuild` no cambia
+Son comandos independientes a propósito: `version` no compila y `build` no cambia
 versiones. El `&&` hace que el build solo corra si el bump terminó bien.
 
 ### Apps Spring Boot
 
 ```bash
-mrun                              # todas las apps del root
-mrun transaction-                 # solo las que matcheen
-mrun transaction- --timeout 600  # timeout por app, desde su lanzamiento
-mrun transaction- --profile local
-mstop                             # detiene todas
-mstop transaction-                # solo las que matcheen
-mstatus                           # qué quedó corriendo
+run                              # todas las apps del root
+run transaction-                 # solo las que matcheen
+run transaction- --timeout 600  # timeout por app, desde su lanzamiento
+run transaction- --profile local
+stop                             # detiene todas
+stop transaction-                # solo las que matcheen
+status                           # qué quedó corriendo
 ```
 
 Las apps se lanzan con `mvn spring-boot:run` en segundo plano y los logs van a
 `<root>/.run-apps` (o `RUN_APPS_LOG_DIR`/`--logs`). El estado se guarda en
-`~/.config/ares/run-apps.json`, así que `mstop`/`mstatus` funcionan desde
+`~/.config/ares/run-apps.json`, así que `stop`/`mstatus` funcionan desde
 cualquier carpeta. Además del estado, se buscan procesos Java cuyo
 `multiModuleProjectDirectory` apunte al proyecto.
 
-Al terminar, `mrun` muestra cuánto tardó cada app y el tiempo total:
+Al terminar, `run` muestra cuánto tardó cada app y el tiempo total:
 
 ```text
   ✔ OK      transaction-api  (puerto 8505 · 42.3s)
@@ -218,16 +212,16 @@ Al terminar, `mrun` muestra cuánto tardó cada app y el tiempo total:
 
 ```bash
 cd /c/Development/worktrees/<rama>
-mlocal --dry-run                     # muestra cada cambio, sin tocar nada
-mlocal                               # aplica a todos los proyectos con pom.xml
-mlocal commercial                    # solo los que matcheen
-mlocal --only hosts,aws              # solo esos pasos
-mlocal --skip password               # todos menos ese paso
-mlocal --only ide --debug-port 6000   # solo las configs de IntelliJ, puertos desde 6000
-mlocal -C /c/Development/worktrees/<rama>   # directorio base (default: el actual)
-mlocal --version 13.1.1              # version del <parent> (default: workspace)
-mlocal --revert                      # restaura los originales
-mlocal --revert --force              # restaura aunque hayas editado despues
+local --dry-run                     # muestra cada cambio, sin tocar nada
+local                               # aplica a todos los proyectos con pom.xml
+local commercial                    # solo los que matcheen
+local --only hosts,aws              # solo esos pasos
+local --skip password               # todos menos ese paso
+local --only ide --debug-port 6000   # solo las configs de IntelliJ, puertos desde 6000
+local -C /c/Development/worktrees/<rama>   # directorio base (default: el actual)
+local --version 13.1.1              # version del <parent> (default: workspace)
+local --revert                      # restaura los originales
+local --revert --force              # restaura aunque hayas editado despues
 ```
 
 Pasos, cada uno toca solo sus claves y es idempotente:
@@ -256,18 +250,18 @@ terminan en `.source` ni las que contienen `cloud-event` (identifican al propio 
 
 Los finales de linea (CRLF/LF) de cada archivo se conservan. Los originales se guardan en
 `~/.config/ares/mlocal-state.json`; `--revert` no pisa un archivo que cambio despues de
-`mlocal` salvo que pases `--force`. Nada se commitea.
+`local` salvo que pases `--force`. Nada se commitea.
 
 #### Debug de varias apps en IntelliJ
 
 `mrun --debug` levanta cada app con un puerto JDWP distinto:
 
 ```bash
-mstop interbanking          # si ya estaban corriendo sin debug
-mrun interbanking --debug
-mrun interbanking --debug --debug-port 6000   # primer puerto JDWP
-mrun --debug --devtools --fast               # recarga en caliente (ver mas abajo)
-mrun "record-ledger$" --reload               # relanza con la config de su ultimo mrun
+stop interbanking          # si ya estaban corriendo sin debug
+run interbanking --debug
+run interbanking --debug --debug-port 6000   # primer puerto JDWP
+run --debug --devtools --fast               # recarga en caliente (ver mas abajo)
+run "record-ledger$" --reload               # relanza con la config de su ultimo mrun
 ```
 
 Al terminar muestra los puertos para adjuntar:
@@ -288,10 +282,10 @@ En IntelliJ:
 4. Podés agruparlas en una `Compound` para adjuntar todas con un click.
 
 `mrun <patron> --reload` detiene la app (si esta corriendo) y la relanza con las mismas
-opciones de su ultimo `mrun`: `--debug` y su puerto exacto, `--devtools`, `--fast` y
+opciones de su ultimo `run`: `--debug` y su puerto exacto, `--devtools`, `--fast` y
 `--profile`. Las opciones se guardan en `~/.config/ares/run-apps.json` (`launches`) y
-sobreviven a `mstop`. Con `--reload` esas flags se ignoran; una app que nunca se lanzo con
-`mrun` se omite con aviso. Usa `$` al final del patron para no matchear otros repos.
+sobreviven a `stop`. Con `--reload` esas flags se ignoran; una app que nunca se lanzo con
+`run` se omite con aviso. Usa `$` al final del patron para no matchear otros repos.
 Las apps arrancan con `suspend=n`, así que no esperan al IDE. Los breakpoints
 funcionan en cuanto IntelliJ se adjunta. `mstatus` también muestra el puerto de
 debug de cada app.
@@ -301,9 +295,9 @@ debug de cada app.
 Para probar un cambio sin reconstruir con Maven cada app:
 
 ```bash
-mrun --debug --devtools --fast       # una sola vez
+run --debug --devtools --fast       # una sola vez
 # ... editas codigo ...
-mcompile                             # compila solo los modulos con cambios
+compile                             # compila solo los modulos con cambios
 ```
 
 - `--devtools` agrega `spring-boot-devtools` al classpath de arranque
@@ -317,7 +311,7 @@ mcompile                             # compila solo los modulos con cambios
     (ej. `ProviderConfig` con `@RefreshScope`) pueden quedar sin inyectar y la app no arranca (NPE).
     Se configura con `DTC_DEVTOOLS_RESTART_INCLUDE` (por defecto desactivado).
   - Usa un archivo disparador (`spring.devtools.restart.trigger-file=.reloadtrigger`): la app
-    solo reinicia cuando `mcompile` termina de compilar, una sola vez. Sin el disparador,
+    solo reinicia cuando `compile` termina de compilar, una sola vez. Sin el disparador,
     Maven escribe en tandas y devtools reinicia dos veces.
   - En Boot 3 o anterior desactiva LiveReload (`SPRING_DEVTOOLS_LIVERELOAD_ENABLED=false`)
     para que varias apps no se peleen el puerto 35729. En Boot 4 ya viene apagado y la
@@ -328,9 +322,9 @@ mcompile                             # compila solo los modulos con cambios
   (`src/main` y `pom.xml`) son mas nuevas que `target/classes`, y despues toca el
   disparador. Devtools reinicia **solo esa app**; las demas siguen arriba.
   Medido en `fix-ledger-multiorder`: payment-router 24s (12s compilar + 9s reinicio),
-  commercial 48s (su arranque de Spring es de ~29s), contra 2-5 min de un `mrun` completo.
-  Solo funciona con apps levantadas con `mrun --devtools` (el disparador se lee al arrancar).
-  Si IntelliJ ya compilo la clase en `target/classes` (Ctrl+Shift+F9), `mcompile` no tiene
+  commercial 48s (su arranque de Spring es de ~29s), contra 2-5 min de un `run` completo.
+  Solo funciona con apps levantadas con `run --devtools` (el disparador se lee al arrancar).
+  Si IntelliJ ya compilo la clase en `target/classes` (Ctrl+Shift+F9), `compile` no tiene
   nada que compilar pero igual toca el disparador para que devtools reinicie la app: detecta
   que `target/classes` cambio despues del ultimo reinicio.
   `--all` fuerza todas las que matcheen, `--keep-going` sigue si una falla,
@@ -340,12 +334,12 @@ mcompile                             # compila solo los modulos con cambios
 | Cambio | Que hacer |
 |---|---|
 | Cuerpo de un metodo | hot swap desde IntelliJ (`Build > Recompile`); no reinicia nada |
-| Clases, campos, beans, `application*.properties` | `mcompile` (devtools reinicia la app) |
-| Libreria compartida (jar) | `mbuild` de la libreria y reiniciar las apps que la usan |
+| Clases, campos, beans, `application*.properties` | `compile` (devtools reinicia la app) |
+| Libreria compartida (jar) | `build` de la libreria y reiniciar las apps que la usan |
 | Archivos borrados | `mcompile --all` |
 
 Limites: un reinicio recrea el contexto de Spring (consumidores Kafka, pools de
-Hikari) y se pierde una transaccion que estuviera a medio procesar. `mcompile` no
+Hikari) y se pierde una transaccion que estuviera a medio procesar. `compile` no
 detecta archivos borrados. Si no se puede deducir la version de Spring Boot,
 define `DTC_DEVTOOLS_VERSION` (ej: `4.2.0`); `DTC_M2_REPO` cambia la ruta del repo local.
 
@@ -356,8 +350,8 @@ Todo se corre desde la carpeta del worktree (`cd /c/Development/worktrees/<rama>
 **1. Preparar (una vez por worktree)**
 
 ```bash
-mlocal --dry-run     # revisa que va a cambiar
-mlocal               # ajustes locales + configs de debug de IntelliJ
+local --dry-run     # revisa que va a cambiar
+local               # ajustes locales + configs de debug de IntelliJ
 ```
 
 **2. Antes de levantar:** tuneles/VPN necesarios abiertos, Kafka en `localhost:9092`
@@ -366,8 +360,8 @@ y MySQL en `3306` (`root/root`).
 **3. Levantar (una vez por sesion)**
 
 ```bash
-mrun --debug --devtools --fast
-mstatus              # confirma puertos de app y de debug
+run --debug --devtools --fast
+status              # confirma puertos de app y de debug
 ```
 
 No uses un `--timeout` corto la primera vez: el tiempo de compilacion entra en el conteo.
@@ -378,14 +372,14 @@ En IntelliJ ejecuta `debug-all` en modo Debug.
 | Que cambiaste | Que hacer | Tiempo aprox. |
 |---|---|---|
 | Solo el cuerpo de un metodo | IntelliJ: `Build > Recompile` (Ctrl+Shift+F9) y "Reload changed classes" | segundos, no reinicia |
-| Clases, campos, beans, anotaciones (`@Query`, `@Value`...), `application*.properties` | `mcompile` | 20-50s, solo esa app |
+| Clases, campos, beans, anotaciones (`@Query`, `@Value`...), `application*.properties` | `compile` | 20-50s, solo esa app |
 | Archivos borrados o renombrados | `mcompile --all <servicio>` | igual |
 | Libreria compartida (jar) | `mbuild <libreria>` y luego `mrun <servicios> --reload` | minutos |
 | `pom.xml` (dependencias) | `mrun "<servicio>$" --reload` | ~30s-1 min |
 
 El hot swap solo reemplaza el codigo de los metodos. Lo que Spring lee al arrancar (por
 ejemplo el texto de un `@Query`, un `@Value` o la definicion de un bean) sigue igual hasta
-reiniciar: despues de recompilar en IntelliJ, corre `mcompile` para que devtools reinicie.
+reiniciar: despues de recompilar en IntelliJ, corre `compile` para que devtools reinicie.
 
 Una transaccion a medio procesar se pierde al reiniciar. Espera `Started Application`
 en `.run-apps/<servicio>.log` antes de volver a disparar el flujo.
@@ -393,12 +387,12 @@ en `.run-apps/<servicio>.log` antes de volver a disparar el flujo.
 **5. Al terminar**
 
 ```bash
-mstop
-mlocal --revert      # deja los repos como estaban; SIEMPRE antes de commitear
+stop
+local --revert      # deja los repos como estaban; SIEMPRE antes de commitear
 ```
 
 `mlocal --revert` evita subir el perfil `dev` activo, el parent `workspace`, las credenciales
-`root` y el cambio de `getSecretPassword`. Si editaste un archivo despues de `mlocal`, lo
+`root` y el cambio de `getSecretPassword`. Si editaste un archivo despues de `local`, lo
 omite y avisa; revisa su diff antes de usar `--force`, que restaura el original y descarta
 tus ediciones en ese archivo.
 
@@ -407,10 +401,14 @@ tus ediciones en ese archivo.
 #### Ver un Markdown en el navegador (mdopen)
 
 ```bash
-mdopen                 # ./README.md; si no hay, el README de ares
-mdopen docs/guia.md    # un archivo concreto
-mdopen --ares           # el README de ares, desde cualquier carpeta
-mdopen --no-open       # solo genera el HTML e imprime la ruta
+mdopen                  # ./README.md; si no hay, el README de ares
+mdopen docs/guia.md     # un archivo concreto
+mdopen --ares           # el README de ares (vía Odín), desde cualquier carpeta
+mdopen --project horus  # el README de otro proyecto (vía Odín, centralizado)
+mdopen --no-open        # solo genera el HTML e imprime la ruta
+
+> La resolución de *qué* README abrir es de Odín (`odin readme <proyecto>`);
+> Ares solo renderiza y abre. Equivalente directo: `odin readme horus`.
 ```
 
 Renderiza el `.md` a HTML (tablas, bloques de codigo, anclas en los titulos, tema
@@ -427,14 +425,14 @@ recarga la pestana.
 | `ares list [--all]` | qué shortcuts hay |
 | `ares doctor` | diagnóstico: git, PATH, bloque, archivo |
 | `ares teardown` | desinstala todo (`eval "$(ares teardown)"` limpia la sesión) |
-| `gaw-all` | crea worktrees de todos los repos que matcheen un patrón |
-| `gsync-all` | sincroniza todos los repos que matcheen un patrón |
-| `mbump` | actualiza versiones y properties de los `pom.xml` |
-| `mbuild` | `mvn clean install` en orden de dependencia |
-| `mrun` / `mstop` | levanta / detiene apps Spring Boot con Maven |
+| `worktrees` | crea worktrees de todos los repos que matcheen un patrón |
+| `sync` | sincroniza todos los repos que matcheen un patrón |
+| `version` | actualiza versiones y properties de los `pom.xml` |
+| `build` | `mvn clean install` en orden de dependencia |
+| `run` / `stop` | levanta / detiene apps Spring Boot con Maven |
 | `mstatus` | muestra las apps levantadas por `ares` |
-| `mlocal` | aplica / revierte los ajustes locales de prueba |
-| `mcompile` | compila solo los modulos con cambios; con `mrun --devtools` reinicia esas apps |
+| `local` | aplica / revierte los ajustes locales de prueba |
+| `compile` | compila solo los modulos con cambios; con `run --devtools` reinicia esas apps |
 | `mdopen` | abre un Markdown renderizado en el navegador |
 
 En todos los comandos masivos, si omitís el patrón se aplica a todos los
@@ -518,7 +516,7 @@ src/ares_devtool/
 │   ├── generate.py    # escribe ~/.config/ares/shortcuts.sh (100% derivado)
 │   └── install.py     # setup / reload / teardown
 └── commands/          # acá vive todo lo tuyo
-    ├── git.py         # gfp, gcp, gco, gsync, gs, gl
+    ├── git.py         # pull, checkout, clean (alias viejos: gfp, gs, gclean)
     ├── worktree.py    # gaw: crear y limpiar worktrees por historia
     ├── workspace.py   # gaw-all, gsync-all
     ├── build.py       # mbump, mbuild
@@ -541,6 +539,6 @@ Sin rama `development` (eliminada): todo nace de `master`. `release/<CODIGO>` y
 
 - Python >= 3.14 (gestionado por [Odin](https://github.com/x-aolivares/odin-devtool) vía `install.sh`)
 - git
-- Maven (`mvn`) solo para `mbuild`, `mrun`, `mstop` y `mcompile`
+- Maven (`mvn`) solo para `build`, `run`, `stop` y `compile`
 - Dependencias Python (`docs/requirements.txt`): `python-dotenv` y `markdown-it-py` (para `mdopen`)
 - Git Bash (probado en Windows; el bloque de `.bashrc` funciona igual en Linux/macOS)

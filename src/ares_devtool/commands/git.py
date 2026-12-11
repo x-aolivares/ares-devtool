@@ -1,8 +1,4 @@
-"""Shortcuts de git.
-
-Para crear uno nuevo:  ares new <nombre>   (crea el archivo)
-                       ares-reload        (aparece como alias corto)
-"""
+"""Shortcuts de git (verbos humanos; alias viejos como compatibilidad)."""
 from __future__ import annotations
 
 from ..enums.code_catalog_enum import CodeCatalogEnum
@@ -13,13 +9,13 @@ from ..utils.git_utils import clean_branch_name
 from ..utils.validation.git_validation_utils import is_not_local_branch_
 
 
-@command("gfp", "git fetch --prune + git pull", args=[source_branch, checkout, remote])
-def gfp(a) -> int:
+@command("pull", "git fetch --prune + git pull", args=[source_branch, checkout, remote], aliases=("gfp",))
+def pull(a) -> int:
     must(git("fetch", "--prune", a.remote))
 
     if a.checkout:
         if not a.source_branch:
-            raise SystemExit("gfp --checkout necesita una rama: gfp develop --checkout")
+            raise SystemExit("pull --checkout necesita una rama: pull develop --checkout")
         must(git("checkout", a.source_branch))
         return git("pull")
 
@@ -29,7 +25,7 @@ def gfp(a) -> int:
     return git("pull")  # rama actual, respeta upstream
 
 
-@command("gs", "git checkout", args=[target_branch, source_branch])
+@command("checkout", "git checkout", args=[target_branch, source_branch], aliases=("gs",))
 def git_switch(args) -> int:
     if not args.target_branch:
         print(CodeCatalogEnum.ONE_PARAM_REQUIRED.message)
@@ -65,7 +61,7 @@ def git_switch(args) -> int:
     return 0
 
 
-@command("gclean", "git clean -f for unused branches", args=[no_pull])
+@command("clean", "git clean -f for unused branches", args=[no_pull], aliases=("gclean",))
 def git_prune_local_branches(args) -> int:
     current = capture("branch", "--show-current")
     branch_list = capture("branch", "--format=%(refname:short)")

@@ -125,9 +125,10 @@ def _pick_source(
 
 
 @command(
-    "gaw-all",
+    "worktrees",
     "crea worktrees de todos los repos que matcheen un patrón",
     args=[gaw_all_args],
+    aliases=("gaw-all",),
 )
 def gaw_all(a) -> int:
     settings = load_settings()
@@ -374,9 +375,10 @@ def _sync_repo(repo: Repo, a, log: _Log) -> tuple[Status, str]:
 
 
 @command(
-    "gsync-all",
+    "sync",
     "sincroniza todos los repos que matcheen un patrón",
     args=[gsync_all_args],
+    aliases=("gsync-all",),
 )
 def gsync_all(a) -> int:
     pattern = _pattern(a, default=".*")

@@ -1,9 +1,13 @@
 """mdopen - renderiza un Markdown a HTML y lo abre en el navegador.
 
-    mdopen                 # ./README.md (o el README de ares si no hay)
-    mdopen docs/guia.md    # un archivo concreto
-    mdopen --ares           # el README de ares, desde cualquier carpeta
-    mdopen --no-open       # solo genera el HTML e imprime la ruta
+La fuente es Odín (`odin readme <proyecto>`, centralizado): este comando solo
+renderiza y abre. Sin Odín instalado, cae al comportamiento local anterior.
+
+    mdopen                  # ./README.md (o el de Ares si no hay local)
+    mdopen docs/guia.md     # un archivo concreto
+    mdopen --ares           # el README de Ares, desde cualquier carpeta
+    mdopen --project horus  # el README de otro proyecto (vía Odín)
+    mdopen --no-open        # solo genera el HTML e imprime la ruta
 
 El HTML queda en ~/.config/ares/md-preview/. Los links e imagenes relativos
 apuntan a la carpeta del .md original.
@@ -71,13 +75,50 @@ def mdopen_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("file", nargs="?", default=None,
                    help="archivo .md (default: ./README.md o el README de ares)")
     p.add_argument("--ares", action="store_true", help="abre el README de ares")
+    p.add_argument("--project", default=None,
+                   help="proyecto de Odín (odin|horus|ares): su README vía el registro único")
     p.add_argument("--no-open", action="store_true",
                    help="solo genera el HTML e imprime la ruta")
 
 
+def _odin_project_readme(project: str) -> Path | None:
+    """Ruta del README de un proyecto resolviendo por Odín (fuente única)."""
+    import shutil
+    import subprocess
+
+    odin = shutil.which("odin")
+    if not odin:
+        return None
+    try:
+        out = subprocess.run(
+            [odin, "open", project, "--print"],
+            capture_output=True, text=True, timeout=30,
+        )
+    except Exception:
+        return None
+    if out.returncode != 0:
+        return None
+    root = (out.stdout or "").strip().splitlines()
+    if not root:
+        return None
+    candidate = Path(root[-1].strip()) / "README.md"
+    return candidate if candidate.is_file() else None
+
+
 def _source(a) -> Path:
+    # Proyecto ajeno vía Odín (centralizado): manda sobre lo demás.
+    project = getattr(a, "project", None)
+    if project:
+        via_odin = _odin_project_readme(project)
+        if via_odin is not None:
+            return via_odin
+        raise SystemExit(
+            f"no pude resolver el README de '{project}' vía Odín. "
+            f"Instalá/cloná el proyecto (odin open {project}) y reintentá."
+        )
     if a.ares:
-        return REPO_ROOT / "README.md"
+        via_odin = _odin_project_readme("ares")
+        return via_odin if via_odin is not None else REPO_ROOT / "README.md"
     if a.file:
         path = resolve_path(a.file)
         if path is None or not path.is_file():

@@ -1,73 +1,28 @@
-"""Comandos de administración: existen, pero no generan alias corto."""
+"""Comandos de administración: existen, pero no generan alias corto.
+
+setup/teardown/doctor. El resto (listar, versión, crear comandos,
+regenerar aliases) ya lo cubren `ares --help`, `ares --version`,
+`ares-reload` (función de shell generada) y el scaffold directo:
+no se mantienen comandos propios para eso.
+"""
 from __future__ import annotations
 
 import shutil
 import sys
-from importlib.metadata import version
 
 from ..config import BASHRC, BASH_PROFILE, SHORTCUTS_FILE, scripts_dir, shell_path, short
-from ..registry import COMMANDS, command
-from ..scaffold import new as scaffold_new
-from ..shell import block, reload as reload_shell, setup as setup_shell, teardown as teardown_shell
+from ..registry import command
+from ..shell import block, setup as setup_shell, teardown as teardown_shell  # noqa: F401  (block usado por doctor)
 
-
-# ----------------------------------------------------------- argumentos
-
-def name_arg(p) -> None:
-    p.add_argument("name", help="nombre del comando (ej: gdeploy)")
-
-
-def all_arg(p) -> None:
-    p.add_argument("--all", action="store_true", help="incluye los comandos de ares")
-
-
-# ------------------------------------------------------------ comandos
 
 @command("setup", "Instala la integración con Git Bash", shortcut=False)
 def setup_cmd(a) -> int:
     return setup_shell()
 
 
-@command("reload", "Regenera los aliases tras crear/editar un comando", shortcut=False)
-def reload_cmd(a) -> int:
-    return reload_shell()
-
-
 @command("teardown", "Deshace setup (bloques, archivo y aliases)", shortcut=False)
 def teardown_cmd(a) -> int:
     return teardown_shell()
-
-
-@command("new", "Crea un comando nuevo", shortcut=False, args=[name_arg])
-def new_cmd(a) -> int:
-    print(scaffold_new(a.name))
-    return 0
-
-
-@command("list", "Lista los shortcuts disponibles", shortcut=False, args=[all_arg])
-def list_cmd(a) -> int:
-    cmds = sorted(COMMANDS.values(), key=lambda c: c.name)
-    if not a.all:
-        cmds = [c for c in cmds if c.shortcut]
-    if not cmds:
-        print("no hay shortcuts todavía. Creá uno con:  ares new <nombre>")
-        return 0
-
-    width = max(len(c.name) for c in cmds)
-    for c in cmds:
-        kind = "shell" if c.is_shell else ("alias" if c.shortcut else "ares")
-        print(f"  {c.name.ljust(width)}  {kind:5}  {c.help}")
-    print(f"\n  {len(cmds)} comando(s)  ·  aliases en {short(SHORTCUTS_FILE)}")
-    return 0
-
-
-@command("version", "Versión instalada", shortcut=False)
-def version_cmd(a) -> int:
-    print(f"ares {version('ares_devtool')}")
-    print(f"python {sys.version.split()[0]}")
-    binary = scripts_dir() / ("ares.exe" if sys.platform == "win32" else "ares")
-    print(f"binario {short(binary)}")
-    return 0
 
 
 @command("doctor", "Diagnóstico de la instalación", shortcut=False)

@@ -51,9 +51,10 @@ def _targets(a, root: Path) -> list[Repo]:
 
 
 @command(
-    "mcompile",
+    "compile",
     "compila solo los modulos con cambios (con mrun --devtools reinicia esas apps)",
     args=[mcompile_args],
+    aliases=("mcompile",),
 )
 def mcompile(a) -> int:
     settings = load_settings()

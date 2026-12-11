@@ -200,9 +200,10 @@ def _describe(opts: LaunchOptions) -> str:
 
 
 @command(
-    "mrun",
+    "run",
     "levanta en local las apps Spring Boot que matcheen un patrón",
     args=[mrun_args],
+    aliases=("mrun",),
 )
 def mrun(a) -> int:
     settings = load_settings()
@@ -404,9 +405,10 @@ def mrun(a) -> int:
 
 
 @command(
-    "mstop",
+    "stop",
     "detiene las apps Spring Boot que matcheen un patrón",
     args=[mstop_args],
+    aliases=("mstop",),
 )
 def mstop(a) -> int:
     root = _root(a)
@@ -416,9 +418,10 @@ def mstop(a) -> int:
 
 
 @command(
-    "mstatus",
+    "status",
     "muestra las apps levantadas por ares",
     args=[mstatus_args],
+    aliases=("mstatus",),
 )
 def mstatus(a) -> int:
     pattern = _pattern(a, default=None) if (a.pattern or a.repos) else None

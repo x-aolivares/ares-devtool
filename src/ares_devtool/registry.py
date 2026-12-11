@@ -26,6 +26,7 @@ class Command:
     bash: str | None = None   # lógica en bash   -> solo alias (cd, export, source)
     args: Sequence[AddArgs] = ()
     shortcut: bool = True     # ¿genera también el alias corto `name`?
+    aliases: tuple[str, ...] = ()  # nombres viejos que siguen funcionando (compat)
 
     @property
     def is_shell(self) -> bool:
@@ -41,11 +42,13 @@ def command(
     *,
     shortcut: bool = True,
     args: Sequence[AddArgs] = (),
+    aliases: Sequence[str] = (),
 ) -> Callable[[Run], Run]:
     """Registra un comando con lógica en Python."""
 
     def decorator(run: Run) -> Run:
-        _register(Command(name=name, help=help, run=run, args=args, shortcut=shortcut))
+        _register(Command(name=name, help=help, run=run, args=args, shortcut=shortcut,
+                          aliases=tuple(aliases)))
         return run
 
     return decorator
@@ -118,5 +121,12 @@ def _register(cmd: Command) -> Command:
         raise ValueError(f"comando duplicado: {cmd.name!r}")
     if cmd.run is None and cmd.bash is None:
         raise ValueError(f"{cmd.name!r}: necesita run (Python) o bash")
+    for alias in cmd.aliases:
+        if not NAME_RE.match(alias):
+            raise ValueError(f"alias inválido: {alias!r}")
+        if alias == cmd.name or alias in COMMANDS:
+            raise ValueError(f"alias duplicado: {alias!r}")
     COMMANDS[cmd.name] = cmd
+    for alias in cmd.aliases:
+        COMMANDS[alias] = cmd
     return cmd

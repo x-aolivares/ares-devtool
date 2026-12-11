@@ -66,9 +66,10 @@ def gaw_args(p: argparse.ArgumentParser) -> None:
 # ------------------------------------------------------------------ comandos
 
 @command(
-    "gaw",
+    "worktree",
     "crea un worktree por rama; 'gaw rm <historia>' borra todos sus proyectos",
     args=[gaw_args],
+    aliases=("gaw",),
 )
 def gaw(a) -> int:
     if a.target == RESERVED:

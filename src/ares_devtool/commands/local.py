@@ -76,9 +76,10 @@ def _rel(repo_path: Path, path: Path) -> str:
 
 
 @command(
-    "mlocal",
+    "local",
     "aplica (o revierte con --revert) los ajustes locales de prueba en los servicios",
     args=[mlocal_args],
+    aliases=("mlocal",),
 )
 def mlocal(a) -> int:
     root, repos = _repos(a)

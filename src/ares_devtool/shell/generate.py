@@ -23,15 +23,26 @@ def generate() -> list[str]:
     names: list[str] = []
     lines = [HEADER]
 
+    seen: set[str] = set()
     for name in sorted(COMMANDS):
         cmd = COMMANDS[name]
+        if cmd.name in seen:
+            continue  # alias: se genera a partir del nombre canónico
+        seen.add(cmd.name)
         if not cmd.shortcut:
             continue
-        names.append(name)
+        names.append(cmd.name)
         if cmd.bash:
-            lines.append(f"{name}() {{ {cmd.bash} ; }}")
+            lines.append(f"{cmd.name}() {{ {cmd.bash} ; }}")
         else:
-            lines.append(f'{name}() {{ ares {name} "$@" ; }}')
+            lines.append(f'{cmd.name}() {{ ares {cmd.name} "$@" ; }}')
+        # Alias viejos (compatibilidad): mismo cuerpo, nombre anterior.
+        for alias in cmd.aliases:
+            names.append(alias)
+            if cmd.bash:
+                lines.append(f"{alias}() {{ {cmd.bash} ; }}")
+            else:
+                lines.append(f'{alias}() {{ ares {cmd.name} "$@" ; }}')
 
     lines.append(RELOAD_FN)
 
