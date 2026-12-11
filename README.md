@@ -87,8 +87,8 @@ gs                      # git status -sb
 gl                      # git log --oneline -n 10
 gl 30                   # -n 30
 
-groot                   # cd a la raíz del repo
 ggl 5                   # git log --stat de los últimos 5
+odin open ares          # ir al repo de Ares (vía Odín)
 ```
 
 Todos funcionan igual con el prefijo (`ares gfp develop`): el alias es un wrapper
@@ -483,11 +483,13 @@ No hay que tocar `pyproject.toml`, ni `cli.py`, ni el `.bashrc`. Los módulos de
 ```python
 # commands/nav.py — un proceso hijo no le puede hacer cd a tu terminal
 shell(
-    "groot",
-    "cd a la raíz del repo",
-    bash='cd "$(git rev-parse --show-toplevel)"',
+    "ggl",
+    "git log con diff de archivos",
+    bash='git log --stat --oneline -n "${1:-10}"',
 )
 ```
+
+> Ir al repo de un proyecto (cd real) lo hace `odin open <proyecto>`, no Ares.
 
 Argumentos compartidos viven en `params.py` (`branch`, `target_branch`, `create`,
 `checkout`, `remote`, `commits`, `no_pull`, `limit`) y se reutilizan con
@@ -524,7 +526,7 @@ src/ares_devtool/
     ├── local.py       # mlocal
     ├── mcompile.py    # mcompile
     ├── mdopen.py      # mdopen
-    ├── nav.py         # groot, ggl (nativos de shell)
+    ├── nav.py         # ggl (nativo de shell)
     └── admin.py       # setup, new, list, doctor...
 ```
 

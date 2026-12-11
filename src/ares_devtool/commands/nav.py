@@ -9,12 +9,6 @@ from __future__ import annotations
 from ..registry import shell
 
 shell(
-    "groot",
-    "cd a la raíz del repo",
-    bash='cd "$(git rev-parse --show-toplevel)"',
-)
-
-shell(
     "ggl",
     "git log con diff de archivos",
     bash='git log --stat --oneline -n "${1:-10}"',

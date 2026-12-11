@@ -57,7 +57,7 @@ def shell(name: str, help: str, *, bash: str) -> Command:
     Usalo para lo que no puede salir de la shell: cd, export, source, eval.
     Se usa como llamada, no como decorador:
 
-        shell("groot", "cd a la raíz", bash='cd "$(git rev-parse --show-toplevel)"')
+        shell("ggl", "git log con diff", bash='git log --stat --oneline -n "${1:-10}"')
     """
     return _register(Command(name=name, help=help, bash=bash))
 
