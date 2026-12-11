@@ -56,18 +56,17 @@ resolve_repo() {
     RUNNING_FROM_REPO=1
     return
   fi
-  # Si no estamos dentro del repo, pero existe el clon en el cwd (o el default), úsalo.
-  if [ -d "$INSTALL_DIR/.git" ] && [ -f "$INSTALL_DIR/pyproject.toml" ]; then
-    REPO_DIR="$INSTALL_DIR"
-    RUNNING_FROM_REPO=0
-    return
-  fi
-  # Backward-compat: instalaciones anteriores clonaban en ~/ares-devtool.
-  if [ -d "$LEGACY_INSTALL_DIR/.git" ] && [ -f "$LEGACY_INSTALL_DIR/pyproject.toml" ]; then
-    REPO_DIR="$LEGACY_INSTALL_DIR"
-    RUNNING_FROM_REPO=0
-    return
-  fi
+  # Si no estamos dentro del repo, buscar el clon: en el cwd, en el legacy,
+  # en el padre del CWD (p. ej. correr desde ~) y en las raíces legadas
+  # conocidas de Windows. Solo se acepta si es ESTE repo (remoto ares-devtool).
+  local cand
+  for cand in "$INSTALL_DIR" "$LEGACY_INSTALL_DIR" "$(dirname "$PWD")/ares-devtool" "/c/Development/tools/ares-devtool" "/c/Development/ares-devtool"; do
+    if [ -d "$cand/.git" ] && [ -f "$cand/pyproject.toml" ] && { git -C "$cand" remote get-url origin 2>/dev/null | grep -q 'ares-devtool'; }; then
+      REPO_DIR="$cand"
+      RUNNING_FROM_REPO=0
+      return
+    fi
+  done
   REPO_DIR=""
   RUNNING_FROM_REPO=0
 }
