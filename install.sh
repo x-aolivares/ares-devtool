@@ -64,6 +64,10 @@ resolve_repo() {
 
 resolve_repo
 
+# Registrar la ruta en el registro único de Odín (odin open ares).
+# Odín es la fuente única: ~/.odin/state/repos/ares.path. Best-effort.
+mkdir -p "$HOME/.odin/state/repos" 2>/dev/null && printf '%s\n' "$REPO_DIR" > "$HOME/.odin/state/repos/ares.path" 2>/dev/null || true
+
 info "Asegurando runtimes via Odin..."
 _auth=()
 if [ -n "${GITHUB_TOKEN:-}" ]; then _auth=(-H "Authorization: Bearer $GITHUB_TOKEN");
