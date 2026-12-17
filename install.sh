@@ -86,8 +86,13 @@ done
 [ -n "$PYTHON" ] || { echo "[err] Python no encontrado tras bootstrap de Odin" >&2; exit 1; }
 
 info "Instalando ares-devtool (editable) con $PYTHON ..."
-"$PYTHON" -m pip install --upgrade pip >/dev/null 2>&1 || true
-"$PYTHON" -m pip install -e "$REPO_DIR"
+# Índice público por defecto: el corporativo (JFrog) puede servir artefactos
+# corruptos (ej. setuptools con hash 0 bytes). Ver doc de Codespace.
+export PIP_INDEX_URL="${PIP_INDEX_URL:-https://pypi.org/simple}"
+unset PIP_EXTRA_INDEX_URL PIP_NO_INDEX 2>/dev/null || true
+"$PYTHON" -m pip install --upgrade pip -i "$PIP_INDEX_URL" >/dev/null 2>&1 || true
+"$PYTHON" -m pip install -i "$PIP_INDEX_URL" "setuptools>=68" wheel >/dev/null 2>&1 || true
+"$PYTHON" -m pip install -e "$REPO_DIR" -i "$PIP_INDEX_URL" --no-build-isolation
 ok "ares-devtool instalado."
 
 # Dejar `ares` en el PATH de esta sesión: el entrypoint queda en el

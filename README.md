@@ -20,7 +20,9 @@ Ver [Qué instala el bootstrap](#qué-instala-el-bootstrap) y [Configuración](#
 ### Instalación manual (dev)
 
 ```bash
-pip install -e .
+python -m pip install --upgrade pip -i https://pypi.org/simple
+python -m pip install -i https://pypi.org/simple "setuptools>=68" wheel
+python -m pip install -e . -i https://pypi.org/simple --no-build-isolation
 eval "$(ares setup)"
 ```
 
@@ -40,7 +42,9 @@ Deshace: el paquete Python, la integración de shell (bloque en `~/.bashrc`/`~/.
 `install.sh` hace dos cosas:
 
 1. **Python** — asegura el runtime necesario vía **Odin** (`--service ares-devtool --need python`), en `~/.odin/tools/python` (registrado como consumidor de Ares).
-2. **Backend** — instala el paquete en modo editable (`pip install -e .`), que deja el comando `ares` disponible.
+2. **Backend** — instala el paquete en modo editable (`python -m pip install -e . -i https://pypi.org/simple --no-build-isolation`), que deja el comando `ares` disponible.
+
+> **Índice de paquetes:** Ares usa PyPI público (`https://pypi.org/simple`) por defecto. Evita índices corporativos que puedan servir artefactos corruptos (por ejemplo `setuptools` vacío).
 
 > Odin instala runtimes en `~/.odin/tools` y registra el consumidor. Si otro devtool usa la misma dependencia, no se borra al desinstalar Ares.
 
