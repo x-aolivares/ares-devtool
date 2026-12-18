@@ -9,6 +9,23 @@ HEADER = """\
 # regenerar con:  ares-reload   (o  ares reload && . ~/.config/ares/shortcuts.sh)
 """
 
+# Nombres que NUNCA se generan como función de shell: sombran builtins de
+# bash y rompen todo lo que los usa por dentro — el prompt de git
+# (`local ps1pc_start=...`), `odin()`, scripts de perfil. El caso real:
+# `local()` delegaba a `ares local`, y cada prompt explotaba con el
+# patrón/variables internas como argumento. Esos comandos se siguen
+# invocando como `ares <nombre>`; solo se omite el alias pelado.
+RESERVED_SHELL_NAMES = frozenset({
+    ".", ":", "alias", "bg", "bind", "break", "builtin", "caller", "cd",
+    "command", "continue", "declare", "dirs", "disown", "echo", "enable",
+    "eval", "exec", "exit", "export", "false", "fc", "fg", "getopts",
+    "hash", "help", "history", "jobs", "kill", "let", "local", "logout",
+    "mapfile", "popd", "printf", "pushd", "pwd", "read", "readarray",
+    "readonly", "return", "set", "shift", "shopt", "source", "suspend",
+    "test", "times", "trap", "true", "type", "typeset", "ulimit", "umask",
+    "unalias", "unset", "wait",
+})
+
 RELOAD_FN = f"""
 ares-reload() {{
   ares reload || return $?
@@ -31,13 +48,18 @@ def generate() -> list[str]:
         seen.add(cmd.name)
         if not cmd.shortcut:
             continue
-        names.append(cmd.name)
-        if cmd.bash:
-            lines.append(f"{cmd.name}() {{ {cmd.bash} ; }}")
-        else:
-            lines.append(f'{cmd.name}() {{ ares {cmd.name} "$@" ; }}')
+        # El nombre canónico puede ser un builtin (ej. `local`): se omite su
+        # función pero los alias no reservados (ej. `mlocal`) sí se generan.
+        if cmd.name not in RESERVED_SHELL_NAMES:
+            names.append(cmd.name)
+            if cmd.bash:
+                lines.append(f"{cmd.name}() {{ {cmd.bash} ; }}")
+            else:
+                lines.append(f'{cmd.name}() {{ ares {cmd.name} "$@" ; }}')
         # Alias viejos (compatibilidad): mismo cuerpo, nombre anterior.
         for alias in cmd.aliases:
+            if alias in RESERVED_SHELL_NAMES:
+                continue
             names.append(alias)
             if cmd.bash:
                 lines.append(f"{alias}() {{ {cmd.bash} ; }}")
