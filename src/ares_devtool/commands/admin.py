@@ -47,7 +47,29 @@ def update_cmd(a) -> int:
     Empaquetado (one-liner, sin clon): pip install --force-reinstall desde
     GitHub @master. Editable (clon de desarrollo): git pull + reinstall
     editable. Al final corre setup para regenerar bloque/aliases.
+
+    En Windows el propio `ares.exe` en ejecución bloquea su reemplazo
+    (WinError 32 al desinstalar el paquete viejo): por eso, salvo en el
+    proceso hijo ya desprendido (ARES_UPDATE_INNER=1), acá solo se lanza
+    el updater en segundo plano y este proceso sale enseguida.
     """
+    if sys.platform == "win32" and os.environ.get("ARES_UPDATE_INNER") != "1":
+        log_dir = Path.home() / ".ares"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        log = log_dir / "update.log"
+        env = dict(os.environ, ARES_UPDATE_INNER="1")
+        with open(log, "w", encoding="utf-8") as lf:
+            subprocess.Popen(
+                [sys.executable, "-m", "ares_devtool.cli", "update"],
+                stdout=lf,
+                stderr=subprocess.STDOUT,
+                env=env,
+                creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP,
+                close_fds=True,
+            )
+        print(f"ares update: actualizando en segundo plano (log: {log})")
+        print("En unos segundos, reabrí la terminal (o `ares-reload`) y listo.")
+        return 0
     root = _editable_repo_root()
     if root is not None:
         print(f"ares update: modo desarrollo (editable en {root})")
