@@ -65,8 +65,9 @@ resolve_repo() {
 resolve_repo
 
 # Registrar la ruta en el registro único de Odín (odin open ares).
-# Odín es la fuente única: ~/.odin/state/repos/ares.path. Best-effort.
-mkdir -p "$HOME/.odin/state/repos" 2>/dev/null && printf '%s\n' "$REPO_DIR" > "$HOME/.odin/state/repos/ares.path" 2>/dev/null || true
+# Canónico: ~/.odin/state/deps/repos/ares.path (el legacy state/repos/ se
+# escribe también por compat con Odín viejo). Best-effort.
+mkdir -p "$HOME/.odin/state/deps/repos" "$HOME/.odin/state/repos" 2>/dev/null && printf '%s\n' "$REPO_DIR" > "$HOME/.odin/state/deps/repos/ares.path" 2>/dev/null && printf '%s\n' "$REPO_DIR" > "$HOME/.odin/state/repos/ares.path" 2>/dev/null || true
 
 info "Asegurando runtimes via Odin..."
 _auth=()
@@ -78,7 +79,7 @@ bash <(curl -fsSL --ssl-no-revoke "${_auth[@]}" "$ODIN_INSTALL_URL") --service a
 # Microsoft Store ("Python was not found"): está en el PATH pero no corre.
 # Por eso cada candidato se prueba ejecutando `-V` (mismo criterio que Odin).
 PYTHON=""
-for c in "$HOME/.odin/tools/python/python.exe" "$HOME/.odin/tools/python/bin/python3" python3 python; do
+for c in "$HOME/.odin/tools/python/current/python.exe" "$HOME/.odin/tools/python/current/bin/python3" "$HOME/.odin/tools/python/python.exe" "$HOME/.odin/tools/python/bin/python3" python3 python; do
   if [ -x "$c" ] || command -v "$c" >/dev/null 2>&1; then
     if "$c" -V >/dev/null 2>&1; then PYTHON="$c"; break; fi
   fi
@@ -122,24 +123,10 @@ case ":$PATH:" in
 esac
 hash -r 2>/dev/null || true
 
-# En Windows, PowerShell/CMD leen el PATH de Usuario del sistema (no
-# ~/.bashrc): persistir ahí el Scripts de `ares` para que exista fuera de Bash.
-case "$(uname -s 2>/dev/null || echo unknown)" in
-  MINGW*|MSYS*|CYGWIN*)
-    if [ -n "$ARES_SCRIPTS" ] && command -v powershell.exe >/dev/null 2>&1; then
-      _win_dir="$(cygpath -w "$ARES_SCRIPTS" 2>/dev/null || win_to_posix "$ARES_SCRIPTS")"
-      powershell.exe -NoProfile -Command "
-        \$p = [Environment]::GetEnvironmentVariable('Path', 'User')
-        \$parts = @()
-        if (\$p) { \$parts = \$p -split ';' | Where-Object { \$_ -ne '' } }
-        if (\$parts -notcontains '$_win_dir') {
-          [Environment]::SetEnvironmentVariable('Path', ((\$parts + '$_win_dir') -join ';'), 'User')
-        }
-      " >/dev/null 2>&1 || true
-      info "PATH de Usuario de Windows actualizado: $_win_dir"
-    fi
-    ;;
-esac
+# Sin tocar el PATH de Usuario de Windows: el Scripts/bin donde queda el
+# entrypoint `ares` es el del Python de Odín, y Odín ya lo persistió ahí
+# (Git Bash + Windows/PowerShell) al instalar Python. Ares no duplica esa
+# propiedad — y su uninstall tampoco debe quitar esa entrada (es de Odín).
 
 if command -v ares >/dev/null 2>&1; then
   ok "ares: $(command -v ares)"
