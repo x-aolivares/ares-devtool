@@ -18,10 +18,12 @@ def _text():
 def test_install_sh_resolves_repo_for_curl_mode():
     text = _text()
     assert "resolve_repo()" in text
-    # Modo curl: clona/actualiza en $PWD/ares-devtool.
-    assert "ares-devtool.git" in text
-    assert "ARES_INSTALL_DIR" in text
-    assert "git clone" in text
+    # Modo curl = EMPAQUETADO: pip desde GitHub (@master), sin clonar nada.
+    # El usuario de día a día solo necesita el comando `ares`.
+    assert "PACKAGED_MODE=1" in text
+    assert "ARES_GIT_URL" in text
+    assert "git+https://github.com/x-aolivares/ares-devtool.git@master" in text
+    assert "git clone" not in text
 
 
 def test_install_sh_works_from_repo_and_cwd():

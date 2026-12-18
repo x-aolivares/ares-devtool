@@ -7,8 +7,11 @@ no se mantienen comandos propios para eso.
 """
 from __future__ import annotations
 
+import os
 import shutil
+import subprocess
 import sys
+from pathlib import Path
 
 from ..config import BASHRC, BASH_PROFILE, SHORTCUTS_FILE, scripts_dir, shell_path, short
 from ..registry import command
@@ -23,6 +26,50 @@ def setup_cmd(a) -> int:
 @command("teardown", "Deshace setup (bloques, archivo y aliases)", shortcut=False)
 def teardown_cmd(a) -> int:
     return teardown_shell()
+
+
+def _editable_repo_root() -> Path | None:
+    """Raíz del clon si ares está instalado editable (modo desarrollo)."""
+    pkg_dir = Path(__file__).resolve().parent.parent  # .../ares_devtool
+    for cand in pkg_dir.parents:
+        if "site-packages" in cand.parts:
+            continue
+        marker = cand / "pyproject.toml"
+        if marker.is_file() and "ares-devtool" in marker.read_text(encoding="utf-8", errors="ignore"):
+            return cand
+    return None
+
+
+@command("update", "Actualiza el comando ares (pip desde master; editable si hay clon)", shortcut=False)
+def update_cmd(a) -> int:
+    """Reinstala ares y refresca la integración de shell.
+
+    Empaquetado (one-liner, sin clon): pip install --force-reinstall desde
+    GitHub @master. Editable (clon de desarrollo): git pull + reinstall
+    editable. Al final corre setup para regenerar bloque/aliases.
+    """
+    root = _editable_repo_root()
+    if root is not None:
+        print(f"ares update: modo desarrollo (editable en {root})")
+        pull = subprocess.run(["git", "pull", "--ff-only"], cwd=str(root))
+        if pull.returncode != 0:
+            print("ares update: git pull falló, se continúa con el código actual", file=sys.stderr)
+        cmd = [sys.executable, "-m", "pip", "install", "-e", str(root), "--no-build-isolation"]
+    else:
+        url = os.environ.get(
+            "ARES_GIT_URL", "git+https://github.com/x-aolivares/ares-devtool.git@master"
+        )
+        print("ares update: modo empaquetado (pip desde GitHub @master, sin clon)")
+        cmd = [sys.executable, "-m", "pip", "install", "--force-reinstall", "--upgrade", url]
+    rc = subprocess.run(cmd).returncode
+    if rc != 0:
+        print(f"ares update: pip falló (rc={rc})", file=sys.stderr)
+        return rc
+    setup_shell()
+    from importlib.metadata import version
+
+    print(f"ares {version('ares_devtool')} actualizado")
+    return 0
 
 
 @command("doctor", "Diagnóstico de la instalación", shortcut=False)

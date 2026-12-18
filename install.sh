@@ -1,21 +1,25 @@
 #!/usr/bin/env bash
 # Ares Devtool installer
 # - ensures runtimes via Odin (source of truth)
-# - installs this package (editable)
-# - activa la integración de shell (ares setup: bloque + aliases)
+# - instala el comando `ares` y activa la integración de shell (ares setup)
+#
+# Dos modos, un solo contrato:
+#   - Desde el repo (desarrollo): instalación editable desde el clon.
+#   - One-liner curl (uso diario): MODO EMPAQUETADO — no clona nada; pip
+#     instala el comando desde GitHub (@master) en el Python de Odín.
+#     Actualizar con: ares update
 #
 # Uso (desde el repo):
 #   bash install.sh
 #
-# Uso (one-liner, instala/clona si hace falta):
+# Uso (one-liner, solo el comando, sin clon):
 #   bash <(curl -fsSL --ssl-no-revoke https://raw.githubusercontent.com/x-aolivares/ares-devtool/master/install.sh)
 #
 # (la forma con pipe `curl ... | bash` también funciona, pero no puede recargar
 #  la shell actual automáticamente; en ese caso ejecuta: eval "$(ares setup)")
 #
 # Variables opcionales:
-#   ARES_REPO_URL      URL git para clonar (default: origin de este repo)
-#   ARES_INSTALL_DIR   Directorio destino si se clona (default: $PWD/ares-devtool)
+#   ARES_GIT_URL       URL pip del paquete (default: git+https://github.com/x-aolivares/ares-devtool.git@master)
 #   ARES_NO_RELOAD=1   no abrir una shell interactiva nueva al final
 set -euo pipefail
 
@@ -26,7 +30,9 @@ ok()   { printf '\033[0;32m[ok]\033[0m   %s\n' "$*"; }
 warn() { printf '\033[1;33m[warn]\033[0m %s\n' "$*"; }
 
 RUNNING_FROM_REPO=0
+PACKAGED_MODE=0
 REPO_DIR=""
+ARES_GIT_URL="${ARES_GIT_URL:-git+https://github.com/x-aolivares/ares-devtool.git@master}"
 
 resolve_repo() {
   # 1) Si el script vive dentro del repo, úsalo. Con `bash <(curl ...)` el
@@ -47,27 +53,25 @@ resolve_repo() {
     RUNNING_FROM_REPO=1
     return
   fi
-  # 3) Modo curl (fuera del repo): clonar/actualizar.
-  local install_dir="${ARES_INSTALL_DIR:-$PWD/ares-devtool}"
-  local repo_url="${ARES_REPO_URL:-https://github.com/x-aolivares/ares-devtool.git}"
-  if [ -d "$install_dir/.git" ]; then
-    info "Repo existente en $install_dir — actualizando..."
-    git -C "$install_dir" pull --ff-only || warn "No se pudo actualizar (continuando con la copia local)"
-  else
-    info "Clonando ares-devtool en $install_dir ..."
-    command -v git >/dev/null 2>&1 || { echo "[err] git no está instalado. Instalá Git (incluye Git Bash en Windows) y volvé a intentar." >&2; exit 1; }
-    git clone "$repo_url" "$install_dir"
-  fi
-  REPO_DIR="$install_dir"
+  # 3) Modo curl (fuera del repo): MODO EMPAQUETADO — no se clona nada.
+  # El comando `ares` se instala con pip desde GitHub (master) en el Python
+  # de Odín; el usuario de día a día no necesita el código fuente. Para
+  # actualizar: `ares update`. El modo editable queda para correr este
+  # script dentro de un clon (desarrollo).
+  PACKAGED_MODE=1
+  REPO_DIR=""
   RUNNING_FROM_REPO=0
 }
 
 resolve_repo
 
-# Registrar la ruta en el registro único de Odín (odin open ares).
+# Registrar la ruta en el registro único de Odín (odin open ares) — solo en
+# modo repo: en modo empaquetado no hay clon que registrar.
 # Canónico: ~/.odin/state/deps/repos/ares.path (el legacy state/repos/ se
 # escribe también por compat con Odín viejo). Best-effort.
-mkdir -p "$HOME/.odin/state/deps/repos" "$HOME/.odin/state/repos" 2>/dev/null && printf '%s\n' "$REPO_DIR" > "$HOME/.odin/state/deps/repos/ares.path" 2>/dev/null && printf '%s\n' "$REPO_DIR" > "$HOME/.odin/state/repos/ares.path" 2>/dev/null || true
+if [ -n "$REPO_DIR" ]; then
+  mkdir -p "$HOME/.odin/state/deps/repos" "$HOME/.odin/state/repos" 2>/dev/null && printf '%s\n' "$REPO_DIR" > "$HOME/.odin/state/deps/repos/ares.path" 2>/dev/null && printf '%s\n' "$REPO_DIR" > "$HOME/.odin/state/repos/ares.path" 2>/dev/null || true
+fi
 
 info "Asegurando runtimes via Odin..."
 _auth=()
@@ -86,14 +90,22 @@ for c in "$HOME/.odin/tools/python/current/python.exe" "$HOME/.odin/tools/python
 done
 [ -n "$PYTHON" ] || { echo "[err] Python no encontrado tras bootstrap de Odin" >&2; exit 1; }
 
-info "Instalando ares-devtool (editable) con $PYTHON ..."
+if [ "$PACKAGED_MODE" = "1" ]; then
+  info "Instalando el comando ares (empaquetado, sin clon) con $PYTHON ..."
+else
+  info "Instalando ares-devtool (editable) con $PYTHON ..."
+fi
 # Índice público por defecto: el corporativo (JFrog) puede servir artefactos
 # corruptos (ej. setuptools con hash 0 bytes). Ver doc de Codespace.
 export PIP_INDEX_URL="${PIP_INDEX_URL:-https://pypi.org/simple}"
 unset PIP_EXTRA_INDEX_URL PIP_NO_INDEX 2>/dev/null || true
 "$PYTHON" -m pip install --upgrade pip -i "$PIP_INDEX_URL" >/dev/null 2>&1 || true
 "$PYTHON" -m pip install -i "$PIP_INDEX_URL" "setuptools>=68" wheel >/dev/null 2>&1 || true
-"$PYTHON" -m pip install -e "$REPO_DIR" -i "$PIP_INDEX_URL" --no-build-isolation
+if [ "$PACKAGED_MODE" = "1" ]; then
+  "$PYTHON" -m pip install --force-reinstall --upgrade -i "$PIP_INDEX_URL" "$ARES_GIT_URL"
+else
+  "$PYTHON" -m pip install -e "$REPO_DIR" -i "$PIP_INDEX_URL" --no-build-isolation
+fi
 ok "ares-devtool instalado."
 
 # Dejar `ares` en el PATH de esta sesión: el entrypoint queda en el
