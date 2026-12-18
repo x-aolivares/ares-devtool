@@ -5,14 +5,14 @@ Parte del ecosistema `Odin/Horus/Ares`: los runtimes base se gestionan con [Odin
 
 ## Instalación (bootstrap)
 
-Instala/clona el proyecto y deja listo el toolchain completo (idempotente). Requiere **Git** y, en Windows, **Git Bash** (o MSYS2/UCRT64).
+Deja listo el toolchain (vía Odin) y el comando `ares` (idempotente). Requiere **Git** y, en Windows, **Git Bash** (o MSYS2/UCRT64). Hay dos modos:
 
 ```bash
 bash <(curl -fsSL --ssl-no-revoke https://raw.githubusercontent.com/x-aolivares/ares-devtool/master/install.sh)
 ```
 
-- Si lo ejecutás desde una carpeta (ej. `C:/Development/tools`) clona el repo ahí (`./ares-devtool`) e instala.
-- Si lo ejecutás dentro de un repo ya clonado, no clona nada: solo instala/actualiza (`bash install.sh`).
+- **Modo empaquetado (uso diario):** el one-liner de arriba no clona nada — pip instala el comando `ares` desde GitHub `@master` en el Python de Odín. Para actualizar: `ares update`.
+- **Modo desarrollo:** si lo ejecutás dentro de un repo ya clonado (`bash install.sh`), instala en modo editable desde ese clon.
 - `curl ... | bash` también funciona, pero no puede recargar la shell actual automáticamente (luego hacé `source ~/.bashrc` o `eval "$(ares setup)"`).
 
 Ver [Qué instala el bootstrap](#qué-instala-el-bootstrap) y [Configuración](#configuración).
@@ -32,8 +32,9 @@ eval "$(ares setup)"
 bash <(curl -fsSL --ssl-no-revoke https://raw.githubusercontent.com/x-aolivares/ares-devtool/master/uninstall.sh)
 ```
 
-- Si lo ejecutás desde fuera del repo, desinstala todo y elimina el repo clonado en esa ruta.
+- Si lo ejecutás desde fuera del repo, desinstala todo y elimina el repo clonado en esa ruta si existe (en modo empaquetado no hay clon: solo se desinstala el comando).
 - Si lo ejecutás dentro del repo (`bash uninstall.sh`), desinstala todo lo gestionado pero **no elimina el código fuente** (para poder reinstalar sin volver a GitHub).
+- Orden de baja recomendado: **Ares/Horus primero, Odín al final**. Ares no toca el PATH de Usuario de Windows (el `Scripts` del Python de Odín lo persiste/libera Odín).
 
 Deshace: el paquete Python, la integración de shell (bloque en `~/.bashrc`/`~/.bash_profile` y `~/.config/ares/shortcuts.sh`) y el registro de consumidor en Odin (el GC borra solo lo que nadie más usa). El equivalente manual, sin borrar la carpeta, sigue siendo `eval "$(ares teardown)"` + `pip uninstall ares-devtool` + el `--release` de Odin de arriba.
 
@@ -42,7 +43,7 @@ Deshace: el paquete Python, la integración de shell (bloque en `~/.bashrc`/`~/.
 `install.sh` hace dos cosas:
 
 1. **Python** — asegura el runtime necesario vía **Odin** (`--service ares-devtool --need python`), en `~/.odin/tools/python` (registrado como consumidor de Ares).
-2. **Backend** — instala el paquete en modo editable (`python -m pip install -e . -i https://pypi.org/simple --no-build-isolation`), que deja el comando `ares` disponible.
+2. **Backend** — deja el comando `ares` disponible: empaquetado con pip desde GitHub `@master` (one-liner) o editable desde el clon (`python -m pip install -e . -i https://pypi.org/simple --no-build-isolation`).
 
 > **Índice de paquetes:** Ares usa PyPI público (`https://pypi.org/simple`) por defecto. Evita índices corporativos que puedan servir artefactos corruptos (por ejemplo `setuptools` vacío).
 
@@ -429,13 +430,14 @@ recarga la pestana.
 | `ares list [--all]` | qué shortcuts hay |
 | `ares doctor` | diagnóstico: git, PATH, bloque, archivo |
 | `ares teardown` | desinstala todo (`eval "$(ares teardown)"` limpia la sesión) |
+| `ares update` | actualiza el comando (empaquetado: pip desde GitHub `@master` · editable: `git pull` + reinstall) |
 | `worktrees` | crea worktrees de todos los repos que matcheen un patrón |
 | `sync` | sincroniza todos los repos que matcheen un patrón |
 | `version` | actualiza versiones y properties de los `pom.xml` |
 | `build` | `mvn clean install` en orden de dependencia |
 | `run` / `stop` | levanta / detiene apps Spring Boot con Maven |
 | `mstatus` | muestra las apps levantadas por `ares` |
-| `local` | aplica / revierte los ajustes locales de prueba |
+| `ares local` (`mlocal`) | aplica / revierte los ajustes locales de prueba — sin alias pelado `local`: sombaba el builtin de bash y rompía el prompt |
 | `compile` | compila solo los modulos con cambios; con `run --devtools` reinicia esas apps |
 | `mdopen` | abre un Markdown renderizado en el navegador |
 
