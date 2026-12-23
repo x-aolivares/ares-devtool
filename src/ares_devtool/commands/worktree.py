@@ -26,7 +26,7 @@ from ..git import capture, current_branch, git, must, repo_root
 from ..registry import command
 from ..utils.validation.git_validation_utils import is_not_local_branch_
 
-DEFAULT_WORKTREES_PATH = "C:/Development/worktrees"
+DEFAULT_WORKTREES_PATH = str(Path.home() / "development" / "worktrees")
 RESERVED = "rm"
 MAX_DEPTH = 8
 
@@ -180,9 +180,7 @@ def worktrees_root() -> Path:
     raw = os.getenv("WORKTREE_PATH") or os.getenv("WORKTREES_PATH")
     if raw:
         return Path(normalize_shell_path(raw))
-    if os.name == "nt":
-        return Path(DEFAULT_WORKTREES_PATH)
-    return Path.home() / "worktrees"
+    return Path(DEFAULT_WORKTREES_PATH)
 
 
 def normalize_shell_path(raw: str) -> str:

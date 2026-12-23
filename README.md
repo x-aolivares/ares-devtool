@@ -109,7 +109,7 @@ worktree rm TASK-3250 --force       # fuerza worktrees con cambios sin commitear
 ```
 
 - `WORKTREE_PATH` (en `.env` o variable de entorno) default:
-  `C:/Development/worktrees` en Windows, `~/worktrees` en Linux/macOS.
+  `~/development/worktrees`.
 - La historia se resuelve por sufijo: `TASK-3250` encuentra `feature/TASK-3250`.
   Si hay más de una coincidencia, pide la ruta exacta.
 - `rm` es palabra reservada (no podés crear una rama llamada así).
@@ -121,7 +121,7 @@ worktree rm TASK-3250 --force       # fuerza worktrees con cambios sin commitear
 worktrees --work-branch feature/X                 # todos los repos
 worktrees transaction- --work-branch feature/X
 worktrees transaction- --work-branch feature/X --release-branch release/1.0
-worktrees transaction- --work-branch feature/X --from /c/Development/workspaces --dry-run
+worktrees transaction- --work-branch feature/X --from ~/development/workspaces --dry-run
 ```
 
 Busca en `WORKSPACE_PATH` (o `--from`) las carpetas que matcheen el patrón y crea
@@ -181,7 +181,7 @@ un módulo falla, corta salvo `--keep-going`.
 #### Flujo completo: bump + build
 
 ```bash
-cd /c/Development/workspaces
+cd ~/development/workspaces
 version "interbanking-" --version 2.0.0 && mbuild "interbanking-"
 ```
 
@@ -216,14 +216,14 @@ Al terminar, `run` muestra cuánto tardó cada app y el tiempo total:
 #### Ajustes locales de prueba (mlocal)
 
 ```bash
-cd /c/Development/worktrees/<rama>
+cd ~/development/worktrees/<rama>
 local --dry-run                     # muestra cada cambio, sin tocar nada
 local                               # aplica a todos los proyectos con pom.xml
 local commercial                    # solo los que matcheen
 local --only hosts,aws              # solo esos pasos
 local --skip password               # todos menos ese paso
 local --only ide --debug-port 6000   # solo las configs de IntelliJ, puertos desde 6000
-local -C /c/Development/worktrees/<rama>   # directorio base (default: el actual)
+local -C ~/development/worktrees/<rama>   # directorio base (default: el actual)
 local --version 13.1.1              # version del <parent> (default: workspace)
 local --revert                      # restaura los originales
 local --revert --force              # restaura aunque hayas editado despues
@@ -350,7 +350,7 @@ define `DTC_DEVTOOLS_VERSION` (ej: `4.2.0`); `DTC_M2_REPO` cambia la ruta del re
 
 #### Flujo de trabajo local (de punta a punta)
 
-Todo se corre desde la carpeta del worktree (`cd /c/Development/worktrees/<rama>`).
+Todo se corre desde la carpeta del worktree (`cd ~/development/worktrees/<rama>`).
 
 **1. Preparar (una vez por worktree)**
 

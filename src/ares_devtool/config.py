@@ -98,7 +98,6 @@ def short(path: Path) -> str:
 
 # --------------------------------------------------------------- configuración
 
-DEFAULT_WORKTREES_WIN = "C:/Development/worktrees"
 DEFAULT_AWS_PROFILE = "US_WEST_1"
 DEFAULT_AWS_REGION = "us-west-1"
 DEFAULT_SPRING_PROFILE = "dev"
@@ -240,8 +239,7 @@ def load_settings() -> Settings:
     worktree = _setting(
         files,
         "WORKTREE_PATH",
-        _setting(files, "WORKTREES_PATH", DEFAULT_WORKTREES_WIN if os.name == "nt" else
-                 str(Path.home() / "worktrees")),
+        _setting(files, "WORKTREES_PATH", str(Path.home() / "development" / "worktrees")),
     )
     log_dir = _setting(files, "RUN_APPS_LOG_DIR", "")
 

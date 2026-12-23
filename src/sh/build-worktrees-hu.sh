@@ -6,8 +6,8 @@ set -e
 # ==========================================
 # 1. Rutas base
 # ==========================================
-BASE_REPOS_DIR="/c/Development/workspaces"
-WORKSPACE_PATH="/c/Development/worktrees"
+BASE_REPOS_DIR="$HOME/development/workspaces"
+WORKSPACE_PATH="$HOME/development/worktrees"
 
 # ==========================================
 # 2. Valores por defecto
