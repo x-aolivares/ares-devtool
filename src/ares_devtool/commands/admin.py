@@ -94,6 +94,76 @@ def update_cmd(a) -> int:
     return 0
 
 
+@command("uninstall", "Desinstala ares (binario/config/integración shell)", shortcut=False)
+def uninstall_cmd(a) -> int:
+    """Desinstala Ares (modo binario/pip)."""
+    # Quitar integración de shell
+    try:
+        teardown_shell()
+    except Exception as e:
+        print(f"ares uninstall: warning al limpiar shell: {e}", file=sys.stderr)
+
+    # Quitar binario self-contained
+    ares_home = Path.home() / ".ares"
+    bin_dir = ares_home / "bin"
+    for name in ("ares.exe", "ares"):
+        p = bin_dir / name
+        try:
+            if p.exists():
+                # en Windows no se puede borrar el exe en ejecución; renombrar
+                if os.name == "nt" and getattr(sys, "frozen", False):
+                    try:
+                        p.rename(p.with_suffix(p.suffix + ".old"))
+                    except OSError:
+                        pass
+                else:
+                    p.unlink()
+        except OSError:
+            pass
+    try:
+        if bin_dir.exists() and not any(bin_dir.iterdir()):
+            bin_dir.rmdir()
+    except OSError:
+        pass
+    try:
+        if ares_home.exists() and not any(ares_home.iterdir()):
+            ares_home.rmdir()
+    except OSError:
+        pass
+
+    # Quitar config generada
+    cfg = Path.home() / ".config" / "ares"
+    shutil.rmtree(cfg, ignore_errors=True)
+
+    # Si fue instalado por pip (modo legacy), intentar desinstalar paquete
+    if not getattr(sys, "frozen", False):
+        subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "ares-devtool"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    # limpiar PATH añadido por instalador binario en bashrc
+    rc = BASHRC
+    if rc.exists():
+        try:
+            lines = rc.read_text(encoding="utf-8", errors="ignore").splitlines()
+            out = []
+            i = 0
+            while i < len(lines):
+                line = lines[i]
+                if line.strip() == "# Ares" and i + 1 < len(lines) and ".ares/bin" in lines[i + 1]:
+                    i += 2
+                    if i < len(lines) and lines[i].strip() == "":
+                        i += 1
+                    continue
+                out.append(line)
+                i += 1
+            rc.write_text("\n".join(out).rstrip() + "\n", encoding="utf-8")
+        except OSError:
+            pass
+
+    print("ares desinstalado. Abrí una terminal nueva para refrescar el PATH.")
+    return 0
+
+
 @command("doctor", "Diagnóstico de la instalación", shortcut=False)
 def doctor_cmd(a) -> int:
     problems = 0
