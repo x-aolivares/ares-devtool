@@ -168,7 +168,7 @@ if [ "$ARES_BIN_ONLY" != "1" ]; then
 # como separador de PATH y `command -v ares` no encontraría el comando.
 
 win_to_posix() {
-  local p="${1//\//}"
+  local p="${1//\\//}"
   if [ "${#p}" -ge 3 ] && [ "${p:1:1}" = ":" ] && [ "${p:2:1}" = "/" ]; then
     local drive
     drive="$(printf '%s' "${p:0:1}" | tr '[:upper:]' '[:lower:]')"
