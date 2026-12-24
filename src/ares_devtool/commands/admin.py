@@ -20,6 +20,18 @@ ARES_HOME = Path.home() / ".ares"
 RELEASE_REPO = os.environ.get("ARES_RELEASE_REPO", "x-aolivares/ares-devtool")
 
 
+def _reload_shell_after_change(reason: str) -> None:
+    """Abre una shell nueva para que el cambio quede cargado (mismo patrón que install)."""
+    if os.environ.get("ARES_NO_RELOAD") == "1":
+        return
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        return
+    shell = os.environ.get("SHELL", "bash")
+    print(f"[ares] {reason}")
+    print("[ares] Abriendo una nueva shell con los cambios aplicados...")
+    os.execvp(shell, [shell, "-i"])
+
+
 def _is_binary_mode() -> bool:
     if getattr(sys, "frozen", False):
         return True
@@ -103,6 +115,7 @@ def update_cmd(a) -> int:
         tmp.rename(dest)
         dest.chmod(0o755)
         print("ares actualizado (binario).")
+        _reload_shell_after_change("Actualización completa.")
         return 0
 
     # pip mode (legacy/dev)
@@ -144,6 +157,7 @@ def update_cmd(a) -> int:
     from importlib.metadata import version
 
     print(f"ares {version('ares_devtool')} actualizado")
+    _reload_shell_after_change("Actualización completa.")
     return 0
 
 
@@ -228,10 +242,14 @@ def uninstall_cmd(a) -> int:
     if not binary:
         subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "ares-devtool"],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        print("ares desinstalado (pip). Abrí una terminal nueva para refrescar el PATH.")
+        print("ares desinstalado (pip).")
+        _reload_shell_after_change("Desinstalación completa.")
+        print("Abrí una terminal nueva para refrescar el PATH.")
         return 0
 
-    print("ares desinstalado. Abrí una terminal nueva para refrescar el PATH.")
+    print("ares desinstalado.")
+    _reload_shell_after_change("Desinstalación completa.")
+    print("Abrí una terminal nueva para refrescar el PATH.")
     return 0
 
 
