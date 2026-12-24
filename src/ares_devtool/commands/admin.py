@@ -1,21 +1,45 @@
 """Comandos de administración: existen, pero no generan alias corto.
 
-setup/teardown/doctor. El resto (listar, versión, crear comandos,
-regenerar aliases) ya lo cubren `ares --help`, `ares --version`,
-`ares-reload` (función de shell generada) y el scaffold directo:
-no se mantienen comandos propios para eso.
+setup/teardown/doctor/update/uninstall.
 """
 from __future__ import annotations
 
 import os
+import platform
 import shutil
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 from ..config import BASHRC, BASH_PROFILE, SHORTCUTS_FILE, scripts_dir, shell_path, short
 from ..registry import command
 from ..shell import block, setup as setup_shell, teardown as teardown_shell  # noqa: F401  (block usado por doctor)
+
+ARES_HOME = Path.home() / ".ares"
+RELEASE_REPO = os.environ.get("ARES_RELEASE_REPO", "x-aolivares/ares-devtool")
+
+
+def _is_binary_mode() -> bool:
+    if getattr(sys, "frozen", False):
+        return True
+    exe = Path(sys.argv[0]).resolve() if sys.argv and sys.argv[0] else None
+    if exe and str(exe).replace("\\", "/").startswith(str(ARES_HOME).replace("\\", "/")):
+        return True
+    return False
+
+
+def _release_asset_name() -> str:
+    system = platform.system().lower()
+    machine = platform.machine().lower()
+    if system.startswith("win"):
+        os_name, ext = "windows", ".exe"
+    elif system == "darwin":
+        os_name, ext = "macos", ""
+    else:
+        os_name, ext = "linux", ""
+    arch = "arm64" if machine in ("arm64", "aarch64") else "x64"
+    return f"ares-{os_name}-{arch}{ext}"
 
 
 @command("setup", "Instala la integración con Git Bash", shortcut=False)
@@ -40,19 +64,48 @@ def _editable_repo_root() -> Path | None:
     return None
 
 
-@command("update", "Actualiza el comando ares (pip desde master; editable si hay clon)", shortcut=False)
+@command("update", "Actualiza el comando ares", shortcut=False)
 def update_cmd(a) -> int:
-    """Reinstala ares y refresca la integración de shell.
+    """Actualiza ares. Binario: descarga release. Pip/dev: flujo anterior."""
+    if _is_binary_mode():
+        asset = _release_asset_name()
+        url = f"https://github.com/{RELEASE_REPO}/releases/latest/download/{asset}"
+        bin_dir = ARES_HOME / "bin"
+        dest = bin_dir / ("ares.exe" if os.name == "nt" else "ares")
+        bin_dir.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_suffix(dest.suffix + ".download")
+        print(f"ares update: descargando {asset}...")
+        try:
+            urllib.request.urlretrieve(url, tmp)
+        except Exception as e:
+            print(f"ares update: no se pudo descargar el binario: {e}", file=sys.stderr)
+            return 1
+        if os.name == "nt":
+            # no se puede reemplazar el exe en ejecución; dejarlo como .new y avisar
+            new_path = dest.with_suffix(dest.suffix + ".new")
+            try:
+                if new_path.exists():
+                    new_path.unlink()
+            except OSError:
+                pass
+            tmp.rename(new_path)
+            print("ares update: binario descargado.")
+            print(f"Para aplicar la actualización en Windows, cerrá esta terminal y ejecutá:")
+            print(f'  mv -f "{new_path}" "{dest}"')
+            print("O reinstalá con el one-liner.")
+            return 0
+        # unix: reemplazo directo
+        try:
+            if dest.exists():
+                dest.unlink()
+        except OSError:
+            pass
+        tmp.rename(dest)
+        dest.chmod(0o755)
+        print("ares actualizado (binario).")
+        return 0
 
-    Empaquetado (one-liner, sin clon): pip install --force-reinstall desde
-    GitHub @master. Editable (clon de desarrollo): git pull + reinstall
-    editable. Al final corre setup para regenerar bloque/aliases.
-
-    En Windows el propio `ares.exe` en ejecución bloquea su reemplazo
-    (WinError 32 al desinstalar el paquete viejo): por eso, salvo en el
-    proceso hijo ya desprendido (ARES_UPDATE_INNER=1), acá solo se lanza
-    el updater en segundo plano y este proceso sale enseguida.
-    """
+    # pip mode (legacy/dev)
     if sys.platform == "win32" and os.environ.get("ARES_UPDATE_INNER") != "1":
         log_dir = Path.home() / ".ares"
         log_dir.mkdir(parents=True, exist_ok=True)
@@ -94,28 +147,58 @@ def update_cmd(a) -> int:
     return 0
 
 
+def _clean_bashrc_ares_path() -> None:
+    rc = BASHRC
+    if not rc.exists():
+        return
+    try:
+        lines = rc.read_text(encoding="utf-8", errors="ignore").splitlines()
+    except OSError:
+        return
+    out = []
+    i = 0
+    changed = False
+    while i < len(lines):
+        line = lines[i]
+        # bloque simple agregado por instalador binario
+        if line.strip() == "# Ares" and i + 1 < len(lines) and ".ares/bin" in lines[i + 1]:
+            i += 2
+            if i < len(lines) and lines[i].strip() == "":
+                i += 1
+            changed = True
+            continue
+        out.append(line)
+        i += 1
+    if changed:
+        try:
+            rc.write_text("\n".join(out).rstrip() + "\n", encoding="utf-8")
+        except OSError:
+            pass
+
+
 @command("uninstall", "Desinstala ares (binario/config/integración shell)", shortcut=False)
 def uninstall_cmd(a) -> int:
     """Desinstala Ares (modo binario/pip)."""
-    # Quitar integración de shell
+    binary = _is_binary_mode()
+
+    # Quitar integración de shell (silencioso/limpio para binario)
     try:
-        teardown_shell()
-    except Exception as e:
-        print(f"ares uninstall: warning al limpiar shell: {e}", file=sys.stderr)
+        block.remove(BASHRC)
+        block.remove(BASH_PROFILE)
+        SHORTCUTS_FILE.unlink(missing_ok=True)
+    except Exception:
+        pass
+    _clean_bashrc_ares_path()
 
     # Quitar binario self-contained
-    ares_home = Path.home() / ".ares"
-    bin_dir = ares_home / "bin"
+    bin_dir = ARES_HOME / "bin"
     for name in ("ares.exe", "ares"):
         p = bin_dir / name
         try:
             if p.exists():
                 # en Windows no se puede borrar el exe en ejecución; renombrar
-                if os.name == "nt" and getattr(sys, "frozen", False):
-                    try:
-                        p.rename(p.with_suffix(p.suffix + ".old"))
-                    except OSError:
-                        pass
+                if os.name == "nt" and getattr(sys, "frozen", False) and p.resolve() == Path(sys.executable).resolve():
+                    p.rename(p.with_suffix(p.suffix + ".old"))
                 else:
                     p.unlink()
         except OSError:
@@ -125,9 +208,15 @@ def uninstall_cmd(a) -> int:
             bin_dir.rmdir()
     except OSError:
         pass
+    # limpiar .old si no hay nada más
     try:
-        if ares_home.exists() and not any(ares_home.iterdir()):
-            ares_home.rmdir()
+        if ARES_HOME.exists():
+            leftovers = list(ARES_HOME.iterdir())
+            if leftovers and all(x.name.endswith('.old') or x.name in ('update.log',) for x in leftovers):
+                # en ejecución no podemos borrar el .old propio; dejar para próxima vez
+                pass
+            if not any(ARES_HOME.iterdir()):
+                ARES_HOME.rmdir()
     except OSError:
         pass
 
@@ -136,29 +225,11 @@ def uninstall_cmd(a) -> int:
     shutil.rmtree(cfg, ignore_errors=True)
 
     # Si fue instalado por pip (modo legacy), intentar desinstalar paquete
-    if not getattr(sys, "frozen", False):
+    if not binary:
         subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "ares-devtool"],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-    # limpiar PATH añadido por instalador binario en bashrc
-    rc = BASHRC
-    if rc.exists():
-        try:
-            lines = rc.read_text(encoding="utf-8", errors="ignore").splitlines()
-            out = []
-            i = 0
-            while i < len(lines):
-                line = lines[i]
-                if line.strip() == "# Ares" and i + 1 < len(lines) and ".ares/bin" in lines[i + 1]:
-                    i += 2
-                    if i < len(lines) and lines[i].strip() == "":
-                        i += 1
-                    continue
-                out.append(line)
-                i += 1
-            rc.write_text("\n".join(out).rstrip() + "\n", encoding="utf-8")
-        except OSError:
-            pass
+        print("ares desinstalado (pip). Abrí una terminal nueva para refrescar el PATH.")
+        return 0
 
     print("ares desinstalado. Abrí una terminal nueva para refrescar el PATH.")
     return 0
@@ -179,11 +250,13 @@ def doctor_cmd(a) -> int:
     check(shutil.which("git") is not None, "git en el PATH", "instalá git")
     check(sys.version_info >= (3, 14), f"python {sys.version.split()[0]} (>= 3.14)")
 
-    binary = scripts_dir() / ("ares.exe" if sys.platform == "win32" else "ares")
-    check(binary.exists(), f"binario {short(binary)}", "pip install -e .")
+    bin_candidate = ARES_HOME / "bin" / ("ares.exe" if os.name == "nt" else "ares")
+    pip_candidate = scripts_dir() / ("ares.exe" if sys.platform == "win32" else "ares")
+    binary_ok = bin_candidate.exists() or pip_candidate.exists()
+    shown = bin_candidate if bin_candidate.exists() else pip_candidate
+    check(binary_ok, f"binario {short(shown)}", "reinstalá ares")
     if shutil.which("ares") is None:
-        print("  aviso  no está en el PATH de Windows; en Git Bash sí lo está")
-        print(f"         (el bloque agrega {shell_path(scripts_dir())})")
+        print("  aviso  ares no está en el PATH de esta sesión")
     check(block.installed(BASHRC), f"bloque en {short(BASHRC)}", "ares setup")
 
     profile_ok = block.has_text(BASH_PROFILE, ".bashrc")
