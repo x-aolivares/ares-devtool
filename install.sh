@@ -162,6 +162,10 @@ if [ "$ARES_BIN_ONLY" != "1" ]; then
     "$PYTHON" -m pip install --force-reinstall --upgrade -i "$PIP_INDEX_URL" "$ARES_GIT_URL"
   else
     "$PYTHON" -m pip install -e "$REPO_DIR" -i "$PIP_INDEX_URL" --no-build-isolation
+  fi
+  ok "ares-devtool instalado."
+fi
+
 # Dejar `ares` en el PATH de esta sesión: el entrypoint queda en el
 # Scripts/bin del Python usado. Ojo: en Windows hay que normalizar la ruta a
 # formato shell (`/c/Users/...`): con el `:` de la unidad, bash lo tomaría
@@ -208,7 +212,6 @@ hash -r 2>/dev/null || true
 
 # En modo binario, Ares persiste su propio PATH. En modo pip, Odín ya persistió
 # el Scripts/bin del Python usado.
-fi
 
 # Activar la integración de shell: persiste el bloque en ~/.bashrc (lo que
 # stdout de ares setup trae como código no se puede eval-uar desde este
